@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const result = document.querySelector('#result')
     const displayCurrentPlayer = document.querySelector('#current-player')
     let currentPlayer = 1
+    let gameOver = false
 
     const winningArrays = [
     [0, 1, 2, 3],
@@ -78,55 +79,69 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function checkBoard() {
     for (let y = 0; y < winningArrays.length; y++) {
-      const square1 = squares[winningArrays[y][0]]
-      const square2 = squares[winningArrays[y][1]]
-      const square3 = squares[winningArrays[y][2]]
-      const square4 = squares[winningArrays[y][3]]
+      const idxs = winningArrays[y]
+      const square1 = squares[idxs[0]]
+      const square2 = squares[idxs[1]]
+      const square3 = squares[idxs[2]]
+      const square4 = squares[idxs[3]]
 
-      //check those squares to see if they all have the class of player-one
+      if (!square1 || !square2 || !square3 || !square4) continue
+
+      // player one
       if (
         square1.classList.contains('player-one') &&
         square2.classList.contains('player-one') &&
         square3.classList.contains('player-one') &&
         square4.classList.contains('player-one')
-      )
-      {
-        result.innerHTML = 'Player One Wins!'
+      ) {
+        result.textContent = 'Player One Wins!'
+        gameOver = true
+        return
       }
-      //check those squares to see if they all have the class of player-two
+      // player two
       if (
         square1.classList.contains('player-two') &&
         square2.classList.contains('player-two') &&
         square3.classList.contains('player-two') &&
         square4.classList.contains('player-two')
-      )
-      {
-        result.innerHTML = 'Player Two Wins!'
+      ) {
+        result.textContent = 'Player Two Wins!'
+        gameOver = true
+        return
       }
+    }
+
+    const allTaken = Array.from(squares).every(sq => sq.classList.contains('taken'))
+    if (allTaken) {
+      result.textContent = "Match nul"
+      gameOver = true
     }
   }
 
     for (let i = 0; i < squares.length; i++) {
-        squares[i].onclick = () => {
-            if (i >= 35 || (squares[i + 7] && squares[i + 7].classList.contains('taken')))
-            {
-              if (currentPlayer == 1) {
-                squares[i].classList.add('taken')
-                squares[i].classList.add('player-one')
+        squares[i].addEventListener('click', () => {
+            if (gameOver) return
+            if (squares[i].classList.contains('taken')) {
+              return
+            }
+
+            if (i >= 35 || (squares[i + 7] && squares[i + 7].classList.contains('taken'))) {
+              if (currentPlayer === 1) {
+                squares[i].classList.add('taken', 'player-one')
                 currentPlayer = 2
-                displayCurrentPlayer.innerHTML = currentPlayer
-              } else if (currentPlayer == 2) {
-                squares[i].classList.add('taken')
-                squares[i].classList.add('player-two')
+                displayCurrentPlayer.textContent = currentPlayer
+              } else {
+                squares[i].classList.add('taken', 'player-two')
                 currentPlayer = 1
-                displayCurrentPlayer.innerHTML = currentPlayer
+                displayCurrentPlayer.textContent = currentPlayer
               }
-            } else alert('cant go here')
+            } else {
+              return
+            }
             checkBoard()
-        }
+        })
     }
 
-  // Place the following code inside DOMContentLoaded to ensure elements exist
   const menuToggle = document.getElementById('menu-toggle');
   const sideMenu = document.getElementById('side-menu');
 
@@ -139,9 +154,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const allButtons = document.querySelectorAll('button');
 
   allButtons.forEach(button => {
-    button.addEventListener('click', () => {
-      button.classList.remove('clicked'); // reset si déjà cliqué
-      void button.offsetWidth; // force le reflow pour relancer l'animation
+    button.addEventListener('click', (e) => {
+      if (button.id === 'menu-toggle') return
+      button.classList.remove('clicked');
+      void button.offsetWidth;
       button.classList.add('clicked');
     });
   });

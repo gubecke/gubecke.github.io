@@ -1,16 +1,48 @@
-.grid {
-    border: 1px solid black;
-    height: 180px;
-    width: 180px;
-    display: flex;
-    flex-wrap: wrap;
-}
-.grid div{
-    height: 20px;
-    width: 20px;
+:root{
+  --cell-size:40px;
+  --gap:6px;
+  --board-bg:#0a4b7a;
 }
 
-/* Style général */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, var(--cell-size));
+  grid-auto-rows: var(--cell-size);
+  gap: var(--gap);
+  padding: 12px;
+  background: var(--board-bg);
+  border-radius: 8px;
+  width: calc(7 * var(--cell-size) + 6 * var(--gap) + 24px);
+  box-sizing: border-box;
+}
+
+.grid div{
+    width: var(--cell-size);
+    height: var(--cell-size);
+    background: #e6f2fb;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: inset -3px -3px 6px rgba(0,0,0,0.12);
+    transition: transform .08s;
+}
+
+.grid div.taken {
+  cursor: default;
+  transform: translateY(0);
+}
+
+.grid div.player-one {
+  background: radial-gradient(circle at 30% 30%, #ff7b7b, #b53030);
+  box-shadow: inset -4px -4px 8px rgba(0,0,0,0.25);
+}
+.grid div.player-two {
+  background: radial-gradient(circle at 30% 30%, #ffe88a, #c79b1a);
+  box-shadow: inset -4px -4px 8px rgba(0,0,0,0.18);
+}
+
 body {
   font-family: 'Arial', sans-serif;
   background-color: #f4f4f4;
@@ -20,7 +52,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100vh;
+  min-height: 100vh;
   color: #333;
 }
 
@@ -70,12 +102,8 @@ h2, button {
   padding: 10px 20px;
 }
 
-body {
-  background-color: #f2f2f2;
-}
-
 button {
-  background-color: #4CAF50; /* Vert */
+  background-color: #4CAF50;
   border: none;
   color: white;
   padding: 12px 20px;
@@ -96,7 +124,6 @@ button:active {
   background-color: #3e8e41;
 }
 
-/* Animation bouton au clic */
 @keyframes buttonBounce {
   0% { transform: scale(1); }
   30% { transform: scale(0.9); }
@@ -109,9 +136,6 @@ button.clicked {
   animation: buttonBounce 0.3s ease;
 }
 
-/* === AJOUTS MENU === */
-
-/* Bouton menu */
 #menu-toggle {
   position: fixed;
   top: 15px;
@@ -131,11 +155,10 @@ button.clicked {
   background-color: #555;
 }
 
-/* Menu latéral */
 .side-menu {
   position: fixed;
   top: 0;
-  left: -250px; /* caché à gauche */
+  left: -250px;
   width: 250px;
   height: 100vh;
   background-color: #222;
@@ -147,7 +170,7 @@ button.clicked {
 }
 
 .side-menu.open {
-  left: 0; /* visible */
+  left: 0;
 }
 
 .side-menu ul {
@@ -173,7 +196,6 @@ button.clicked {
   background-color: #444;
 }
 
-/* Style du score */
 .results {
   font-size: 40px;
   color: #333;
@@ -181,7 +203,6 @@ button.clicked {
   font-weight: bold;
 }
 
-/* Style affichage vitesse */
 .speed-display {
   font-size: 18px;
   margin: 10px 20px;
