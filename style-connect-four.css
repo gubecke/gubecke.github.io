@@ -195,17 +195,3 @@ button.clicked {
 .side-menu ul li a:hover {
   background-color: #444;
 }
-
-.results {
-  font-size: 40px;
-  color: #333;
-  margin-top: 15px;
-  font-weight: bold;
-}
-
-.speed-display {
-  font-size: 18px;
-  margin: 10px 20px;
-  font-weight: 600;
-  color: #555;
-}
