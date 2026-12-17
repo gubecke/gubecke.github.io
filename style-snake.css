@@ -150,3 +150,100 @@ button.clicked {
 .side-menu ul li a:hover {
   background-color: #444;
 }
+
+/* === JEU SNAKE === */
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 12px 24px;
+  box-sizing: border-box;
+}
+
+h1 {
+  margin: 0 0 14px;
+  font-size: 30px;
+  color: #222;
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  padding: 8px 14px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.stat-label {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #666;
+}
+
+.stat strong {
+  font-size: 22px;
+  color: #2e7d32;
+}
+
+.board-wrapper {
+  padding: 8px;
+  background-color: #1f2937;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+#game {
+  display: block;
+  width: 400px;
+  max-width: 86vw;
+  height: auto;
+  background-color: #111827;
+  border-radius: 6px;
+  touch-action: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.controls button {
+  margin: 0;
+  min-width: 130px;
+}
+
+#restart-button {
+  background-color: #607d8b;
+}
+
+#restart-button:hover {
+  background-color: #546e7a;
+}
+
+#restart-button:active {
+  background-color: #455a64;
+}
+
+.hint {
+  font-size: 13px;
+  color: #666;
+  text-align: center;
+  margin: 12px 0 0;
+  max-width: 460px;
+}

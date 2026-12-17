@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Connect-four</title>
+        <title>Snake</title>
         <link rel="stylesheet" href="style-snake.css">
     </head>
     <body>
@@ -26,7 +26,33 @@
     </nav>
 
         <main>
+            <h1>Snake</h1>
 
+            <div class="hud">
+                <div class="stat">
+                    <span class="stat-label">Score</span>
+                    <strong id="score">0</strong>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Meilleur score</span>
+                    <strong id="best-score">0</strong>
+                </div>
+                <div class="stat speed-display">
+                    <span class="stat-label">Vitesse</span>
+                    <strong id="speed">150 ms</strong>
+                </div>
+            </div>
+
+            <div class="board-wrapper">
+                <canvas id="game" width="400" height="400" aria-label="Plateau du jeu Snake">Ton navigateur ne supporte pas le canvas.</canvas>
+            </div>
+
+            <div class="controls">
+                <button id="start-pause-button" type="button">Démarrer</button>
+                <button id="restart-button" type="button">Rejouer</button>
+            </div>
+
+            <p class="hint">Flèches ou ZQSD / WASD pour diriger · Espace pour mettre en pause · Glisse sur le plateau sur mobile</p>
         </main>
 
         <script src="app-snake.js"></script>
