@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mes records – Guillaume Becker Games</title>
+    <meta name="description" content="Retrouve tes meilleurs scores, tes victoires et tes parties jouées sur Guillaume Becker Games.">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:title" content="Mes records – Guillaume Becker Games">
+    <meta property="og:description" content="Retrouve tes meilleurs scores, tes victoires et tes parties jouées sur Guillaume Becker Games.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gubecke.github.io/index-records.html">
+    <meta property="og:image" content="https://gubecke.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Guillaume Becker Games">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+</head>
+<body>
+    <button id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false">☰ Menu</button>
+
+    <nav id="side-menu" class="side-menu" aria-label="Menu des jeux">
+        <ul>
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
+            <li><a href="index-memory.html">Memory</a></li>
+            <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
+            <li><a href="index-break-out.html">Break-out</a></li>
+            <li><a href="index-frogger.html">Frogger</a></li>
+            <li><a href="index-connect-four.html">Connect-four</a></li>
+            <li><a href="index-space-invaders.html">Space-Invaders</a></li>
+            <li><a href="index-checkers.html">Checkers</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
+            <li><a href="index-snake.html">Snake</a></li>
+        </ul>
+    </nav>
+
+    <main class="page-narrow">
+        <h1>Mes records</h1>
+        <p class="page-intro">Tes meilleurs scores et tes victoires sont enregistrés sur cet appareil.</p>
+        <p class="progress-line" id="records-summary" role="status" aria-live="polite"></p>
+        <div class="records-grid" id="records-grid"></div>
+        <div class="controls">
+            <button id="reset-records" type="button">Effacer mes records</button>
+            <a class="button-link secondary-link" href="index-achievements.html">Voir mes succès</a>
+            <a class="button-link secondary-link" href="index.html">Retour aux jeux</a>
+        </div>
+        <p class="hint">Les records restent dans ce navigateur. Ils ne sont pas envoyés sur Internet.</p>
+    </main>
+
+    <script src="site.js"></script>
+    <script src="app-records.js"></script>
+</body>
+</html>

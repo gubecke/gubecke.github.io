@@ -7,13 +7,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const speedDisplay = document.getElementById('speed');
   const startPauseButton = document.getElementById('start-pause-button');
   const restartButton = document.getElementById('restart-button');
+  const shareButton = document.getElementById('share-button');
 
   const gridSize = 20; // 20 x 20 cases
   const cellSize = canvas.width / gridSize;
   const initialSpeed = 150; // millisecondes entre deux déplacements
   const minSpeed = 70; // vitesse maximale
   const speedStep = 8; // accélération à chaque fruit mangé
-  const bestScoreKey = 'snake-best-score';
 
   let snake = [];
   let direction = { x: 1, y: 0 };
@@ -26,19 +26,19 @@ document.addEventListener('DOMContentLoaded', () => {
   let timerId = null;
 
   function readBestScore() {
+    const record = Site.getRecord('snake');
+    if (record.best !== null) return record.best;
+    // Reprend l'ancien record enregistré avant les records communs.
     try {
-      return Number(localStorage.getItem(bestScoreKey)) || 0;
-    } catch (error) {
-      return 0; // stockage local bloqué : le jeu marche sans
-    }
-  }
-
-  function saveBestScore() {
-    try {
-      localStorage.setItem(bestScoreKey, String(bestScore));
+      const oldBest = Number(localStorage.getItem('snake-best-score')) || 0;
+      if (oldBest > 0) {
+        Site.saveScore('snake', oldBest);
+        return oldBest;
+      }
     } catch (error) {
       // stockage local bloqué : le jeu marche sans
     }
+    return 0;
   }
 
   function updateSpeedDisplay() {
@@ -100,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     score = 0;
     speed = initialSpeed;
     state = 'idle';
+    if (shareButton) shareButton.classList.add('hidden');
     placeFood();
     updateScoreDisplay();
     updateSpeedDisplay();
@@ -145,6 +146,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function endGame(result) {
     stopTimer();
     state = result;
+    Site.recordPlay('snake');
+    Site.sound.play(result === 'win' ? 'win' : 'lose');
+    if (shareButton) shareButton.classList.remove('hidden');
     updateStartPauseButton();
     draw();
   }
@@ -188,10 +192,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (grows) {
       score++;
 
-      if (score > bestScore) {
-        bestScore = score;
-        saveBestScore();
-      }
+      const saved = Site.saveScore('snake', score);
+      bestScore = saved.best;
+      Site.sound.play('eat');
+      if (score === 1) Site.unlockAchievement('snake-first');
+      if (score === 10) Site.unlockAchievement('snake-10');
+      if (score === 25) Site.unlockAchievement('snake-25');
 
       speed = Math.max(minSpeed, initialSpeed - score * speedStep);
       updateScoreDisplay();
@@ -389,6 +395,17 @@ document.addEventListener('DOMContentLoaded', () => {
   startPauseButton.addEventListener('click', toggleStartPause);
 
   restartButton.addEventListener('click', startGame);
+
+  if (shareButton) {
+    shareButton.addEventListener('click', () => {
+      Site.shareScore('Snake', "J'ai mangé " + score + ' fruits au Snake sur Guillaume Becker Games !');
+    });
+  }
+
+  // Pause automatique (onglet caché ou menu ouvert).
+  document.addEventListener('site:pause', () => {
+    if (state === 'running') toggleStartPause();
+  });
 
   // === INITIALISATION ===
   resetGame();

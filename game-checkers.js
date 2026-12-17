@@ -3,15 +3,37 @@ import Board from './board-checkers.js';
 
 class Game {
     constructor() {
+        this.roundId = 0;
         this.state = {
             currentPlayer: 1,
             isAIPlaying: false,
-            gameOver: false
+            gameOver: false,
+            difficulty: 'normal'
         };
 
         this.PLAYERS = {
             HUMAN: 1,
             AI: 2
+        };
+
+        this.DIFFICULTY_LABELS = {
+            easy: 'Facile',
+            normal: 'Normal',
+            hard: 'Difficile'
+        };
+
+        this.shareText = '';
+
+        this.dom = {
+            plateau: document.getElementById('plateau'),
+            joueurActuel: document.getElementById('joueur-actuel'),
+            scoreJ1: document.getElementById('score-j1'),
+            scoreJ2: document.getElementById('score-j2'),
+            message: document.getElementById('game-message'),
+            wins: document.getElementById('wins'),
+            difficulty: document.getElementById('difficulty'),
+            nouvellePartie: document.getElementById('nouvelle-partie'),
+            shareButton: document.getElementById('share-button')
         };
 
         this.board = new Board();
@@ -20,21 +42,39 @@ class Game {
     }
 
     init() {
+        if (this.dom.difficulty) {
+            this.dom.difficulty.value = this.state.difficulty;
+        }
         this.initEvents();
         this.updateInterface();
+        this.updateWins();
         this.setMessage('À toi de jouer : sélectionne un pion blanc.', 'neutral');
     }
 
     initEvents() {
-        document.getElementById('plateau').addEventListener('click', (e) => this.handleClick(e));
-        document.getElementById('nouvelle-partie').addEventListener('click', () => this.newGame());
+        this.dom.plateau.addEventListener('click', (event) => this.handleClick(event));
+        this.dom.nouvellePartie.addEventListener('click', () => this.newGame());
+
+        if (this.dom.difficulty) {
+            this.dom.difficulty.addEventListener('change', (event) => {
+                this.state.difficulty = event.target.value;
+            });
+        }
+
+        if (this.dom.shareButton) {
+            this.dom.shareButton.addEventListener('click', () => {
+                window.Site.shareScore(
+                    'Checkers',
+                    this.shareText || "J'ai joué à Checkers sur Guillaume Becker Games !"
+                );
+            });
+        }
     }
 
     setMessage(text, type) {
-        const messageDisplay = document.getElementById('game-message');
-        if (!messageDisplay) return;
-        messageDisplay.textContent = text;
-        messageDisplay.className = 'game-message' + (type ? ' ' + type : '');
+        if (!this.dom.message) return;
+        this.dom.message.textContent = text;
+        this.dom.message.className = 'game-message' + (type ? ' ' + type : '');
     }
 
     handleClick(event) {
@@ -44,54 +84,80 @@ class Game {
         const cell = event.target.closest('.case');
         if (!cell) return;
 
-        const row = parseInt(cell.dataset.row);
-        const col = parseInt(cell.dataset.col);
+        const row = parseInt(cell.dataset.row, 10);
+        const col = parseInt(cell.dataset.col, 10);
 
         if (this.board.selectedPiece) {
-            this.handleSelectedPieceMove(row, col);
-        } else if (this.board.getPiece(row, col)?.player === this.PLAYERS.HUMAN) {
-            this.board.selectPiece(row, col);
+            this.handleSelectedPieceAction(row, col);
+        } else {
+            this.trySelectPiece(row, col);
         }
     }
 
-    handleSelectedPieceMove(row, col) {
-        const move = this.board.possibleMoves.find(m => m.row === row && m.col === col);
-        if (move) {
-            this.board.movePiece(move);
-            this.switchPlayer();
+    trySelectPiece(row, col) {
+        const piece = this.board.getPiece(row, col);
+        if (!piece || piece.player !== this.PLAYERS.HUMAN) return;
+
+        const legalTurns = this.board.getLegalTurnsForPlayer(this.PLAYERS.HUMAN);
+        const capturesMandatory = legalTurns.length > 0 && !!legalTurns[0][0].capture;
+        const pieceTurns = legalTurns.filter(
+            turn => turn[0].fromRow === row && turn[0].fromCol === col
+        );
+
+        if (pieceTurns.length === 0) {
+            if (capturesMandatory) {
+                this.setMessage('Prise obligatoire : tu dois capturer un pion adverse !', 'error');
+            } else {
+                this.setMessage('Ce pion ne peut pas bouger.', 'error');
+            }
+            return;
+        }
+
+        this.board.selectPiece(row, col);
+
+        if (pieceTurns[0][0].capture) {
+            this.setMessage('Prise : choisis la case où ton pion atterrit.', 'neutral');
         } else {
+            this.setMessage('Déplace ton pion sur une case jaune.', 'neutral');
+        }
+    }
+
+    handleSelectedPieceAction(row, col) {
+        const result = this.board.tryStep(row, col);
+
+        if (!result) {
+            if (this.board.playedSteps.length > 0) {
+                // Pendant une prise multiple, le pion doit continuer sa série de prises.
+                this.setMessage('Prise multiple : tu dois continuer la prise avec ce pion !', 'error');
+                return;
+            }
             this.board.unselectPiece();
             // Cliquer sur un autre de ses pions le sélectionne directement.
-            if (this.board.getPiece(row, col)?.player === this.PLAYERS.HUMAN) {
-                this.board.selectPiece(row, col);
-            }
+            this.trySelectPiece(row, col);
+            return;
         }
-    }
 
-    hasAnyMove(player) {
-        for (let row = 0; row < this.board.BOARD_SIZE; row++) {
-            for (let col = 0; col < this.board.BOARD_SIZE; col++) {
-                const piece = this.board.getPiece(row, col);
-                if (piece && piece.player === player) {
-                    if (piece.calculatePossibleMoves(this.board).length > 0) {
-                        return true;
-                    }
-                }
-            }
+        window.Site.sound.play(result.capture ? 'capture' : 'move');
+
+        if (!result.finished) {
+            this.setMessage('Prise multiple : continue avec le même pion !', 'neutral');
+            return;
         }
-        return false;
+
+        this.switchPlayer();
     }
 
     switchPlayer() {
         if (this.state.gameOver) return;
 
-        this.state.currentPlayer = this.state.currentPlayer === this.PLAYERS.HUMAN ?
-            this.PLAYERS.AI : this.PLAYERS.HUMAN;
+        this.state.currentPlayer = this.state.currentPlayer === this.PLAYERS.HUMAN
+            ? this.PLAYERS.AI
+            : this.PLAYERS.HUMAN;
 
         this.updateInterface();
 
         // Un joueur sans aucun coup possible (ou sans pion) perd la partie.
-        if (!this.hasAnyMove(this.state.currentPlayer)) {
+        if (this.board.getLegalTurnsForPlayer(this.state.currentPlayer).length === 0) {
             this.endGame(this.state.currentPlayer === this.PLAYERS.HUMAN ? this.PLAYERS.AI : this.PLAYERS.HUMAN);
             return;
         }
@@ -99,8 +165,13 @@ class Game {
         if (this.state.currentPlayer === this.PLAYERS.HUMAN) {
             this.setMessage('À toi de jouer : sélectionne un pion blanc.', 'neutral');
         } else {
-            this.setMessage("L'IA réfléchit…", 'neutral');
-            setTimeout(() => this.ai.play(), 500);
+            this.setMessage("L'ordinateur réfléchit…", 'neutral');
+            const round = this.roundId;
+            setTimeout(() => {
+                if (round === this.roundId && !this.state.gameOver) {
+                    this.ai.play();
+                }
+            }, 450);
         }
     }
 
@@ -108,27 +179,63 @@ class Game {
         this.state.gameOver = true;
         this.state.isAIPlaying = false;
         this.board.unselectPiece();
-        document.getElementById('joueur-actuel').textContent = 'Partie terminée';
+        this.dom.joueurActuel.textContent = 'Partie terminée';
+
         if (winner === this.PLAYERS.HUMAN) {
+            window.Site.recordWin('checkers');
+            window.Site.unlockAchievement('checkers-win');
+            if (this.state.difficulty === 'hard') {
+                window.Site.unlockAchievement('checkers-hard');
+            }
+            window.Site.sound.play('win');
             this.setMessage('Vous avez gagné !', '');
+
+            const modeText = this.state.difficulty === 'normal'
+                ? ''
+                : ' en mode ' + (this.DIFFICULTY_LABELS[this.state.difficulty] || 'Normal');
+            this.shareText = "J'ai battu l'ordinateur à Checkers" + modeText + ' sur Guillaume Becker Games !';
+            if (this.dom.shareButton) this.dom.shareButton.classList.remove('hidden');
         } else {
+            window.Site.recordPlay('checkers');
+            window.Site.sound.play('lose');
             this.setMessage("L'IA a gagné !", 'error');
+            if (this.dom.shareButton) this.dom.shareButton.classList.add('hidden');
         }
+
+        this.updateWins();
+        this.updateInterface();
     }
 
     updateInterface() {
         const scores = this.board.calculateScores();
-        document.getElementById('score-j1').textContent = scores[this.PLAYERS.HUMAN];
-        document.getElementById('score-j2').textContent = scores[this.PLAYERS.AI];
+        this.dom.scoreJ1.textContent = scores[this.PLAYERS.HUMAN];
+        this.dom.scoreJ2.textContent = scores[this.PLAYERS.AI];
 
         if (!this.state.gameOver) {
-            document.getElementById('joueur-actuel').textContent =
-                this.state.currentPlayer === this.PLAYERS.HUMAN ? "1 (Vous)" : "2 (IA)";
+            this.dom.joueurActuel.textContent =
+                this.state.currentPlayer === this.PLAYERS.HUMAN ? '1 (Vous)' : '2 (IA)';
         }
     }
 
+    updateWins() {
+        if (!this.dom.wins) return;
+        this.dom.wins.textContent = window.Site.getRecord('checkers').wins;
+    }
+
     newGame() {
-        location.reload();
+        this.roundId += 1;
+        this.state.gameOver = false;
+        this.state.isAIPlaying = false;
+        this.state.currentPlayer = this.PLAYERS.HUMAN;
+        this.state.difficulty = this.dom.difficulty ? this.dom.difficulty.value : 'normal';
+
+        this.board.reset();
+        this.shareText = '';
+        if (this.dom.shareButton) this.dom.shareButton.classList.add('hidden');
+
+        this.updateInterface();
+        this.updateWins();
+        this.setMessage('À toi de jouer : sélectionne un pion blanc.', 'neutral');
     }
 }
 

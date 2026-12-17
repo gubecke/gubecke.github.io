@@ -78,3 +78,15 @@
 #scissors:active {
   background-color: #1e5322;
 }
+
+html[data-theme="dark"] #computer-choice {
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] #user-choice {
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .rps-result {
+  color: #4ade80;
+}

@@ -4,7 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Checkers</title>
-    <meta name="description" content="Joue aux dames (Checkers) contre l'ordinateur.">
+    <meta name="description" content="Joue aux dames (Checkers) contre l'ordinateur, avec prises obligatoires et plusieurs niveaux de difficulté.">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:title" content="Checkers">
+    <meta property="og:description" content="Joue aux dames (Checkers) contre l'ordinateur, avec prises obligatoires et plusieurs niveaux de difficulté.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gubecke.github.io/index-checkers.html">
+    <meta property="og:image" content="https://gubecke.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Guillaume Becker Games">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="style-checkers.css">
@@ -23,7 +36,7 @@
             <li><a href="index-connect-four.html">Connect-four</a></li>
             <li><a href="index-space-invaders.html">Space-Invaders</a></li>
             <li><a href="index-checkers.html">Checkers</a></li>
-            <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-Tac-Toe</a></li>
             <li><a href="index-snake.html">Snake</a></li>
         </ul>
     </nav>
@@ -31,13 +44,28 @@
     <main>
         <h1>Checkers</h1>
         <div id="tour">Tour : <span id="joueur-actuel">1 (Vous)</span></div>
-        <div id="plateau" aria-label="Plateau de dames"></div>
+        <div id="plateau" role="group" aria-label="Plateau de dames" aria-describedby="checkers-hint"></div>
         <p class="game-message neutral" id="game-message" role="status" aria-live="polite"></p>
-        <div class="info-jeu">
-            <p>Vous (Blancs) : <strong id="score-j1">12</strong> pions · IA (Noirs) : <strong id="score-j2">12</strong> pions</p>
-            <button id="nouvelle-partie" type="button">Nouvelle partie</button>
+
+        <div class="game-options">
+            <label for="difficulty">Difficulté :</label>
+            <select id="difficulty" name="difficulty">
+                <option value="easy">Facile</option>
+                <option value="normal" selected>Normal</option>
+                <option value="hard">Difficile</option>
+            </select>
         </div>
-        <p class="hint">Clique sur un de tes pions blancs, puis sur une case jaune pour le déplacer ou capturer.</p>
+
+        <div class="info-jeu">
+            <p>Vous (Blancs) : <strong id="score-j1">20</strong> pions · IA (Noirs) : <strong id="score-j2">20</strong> pions</p>
+            <p class="wins-line">Victoires contre l'ordinateur : <strong id="wins">0</strong></p>
+            <div class="controls">
+                <button id="nouvelle-partie" type="button">Nouvelle partie</button>
+                <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
+            </div>
+        </div>
+
+        <p class="hint" id="checkers-hint">Clique sur un de tes pions blancs, puis sur une case jaune pour le déplacer ou capturer. Prise obligatoire : si tu peux capturer, tu dois capturer. Enchaîne les prises tant que c'est possible. Les pions avancent vers le haut et deviennent des dames sur la dernière rangée ; les dames se déplacent et capturent dans les 4 directions.</p>
     </main>
 
     <script src="site.js"></script>

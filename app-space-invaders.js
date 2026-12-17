@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const leftTouch = document.getElementById('touch-left');
   const rightTouch = document.getElementById('touch-right');
   const shootTouch = document.getElementById('touch-shoot');
+  const bestScoreDisplay = document.getElementById('best-score');
+  const shareButton = document.getElementById('share-button');
 
   const width = 15;
   const totalCells = width * width;
@@ -46,6 +48,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateScoreDisplay() {
     resultsDisplay.textContent = String(results);
+  }
+
+  function updateBestDisplay() {
+    const best = Site.getRecord('space-invaders').best;
+    bestScoreDisplay.textContent = best === null ? '0' : String(best);
   }
 
   function updateStartButton() {
@@ -105,7 +112,9 @@ document.addEventListener('DOMContentLoaded', () => {
     direction = 1;
     results = 0;
     state = 'idle';
+    if (shareButton) shareButton.classList.add('hidden');
     updateScoreDisplay();
+    updateBestDisplay();
     drawAliens();
     drawShooter();
     updateStartButton();
@@ -122,8 +131,19 @@ document.addEventListener('DOMContentLoaded', () => {
     stopInvaderTimer();
     stopLasers();
     state = result;
+    Site.saveScore('space-invaders', results);
+    updateBestDisplay();
+    if (result === 'win') {
+      Site.recordWin('space-invaders');
+      Site.unlockAchievement('invaders-win');
+      Site.sound.play('win');
+    } else {
+      Site.recordPlay('space-invaders');
+      Site.sound.play('lose');
+    }
     updateStartButton();
     resultsDisplay.textContent = result === 'win' ? 'Victoire !' : 'Game Over';
+    if (shareButton) shareButton.classList.remove('hidden');
   }
 
   function toggleStartPause() {
@@ -181,6 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function shoot() {
     if (state !== 'running') return;
 
+    Site.sound.play('shoot');
     let currentLaserIndex = currentShooterIndex;
 
     const laserId = setInterval(() => {
@@ -216,6 +237,8 @@ document.addEventListener('DOMContentLoaded', () => {
           if (state === 'running') {
             results++;
             updateScoreDisplay();
+            if (results === 1) Site.unlockAchievement('invaders-first');
+            Site.sound.play('boom');
           }
           if (aliensRemoved.size === invaderPositions.length) {
             endGame('win');
@@ -327,6 +350,17 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   startButton.addEventListener('click', toggleStartPause);
+
+  if (shareButton) {
+    shareButton.addEventListener('click', () => {
+      Site.shareScore('Space-Invaders', "J'ai détruit " + results + ' envahisseurs à Space-Invaders sur Guillaume Becker Games !');
+    });
+  }
+
+  // Pause automatique (onglet caché ou menu ouvert).
+  document.addEventListener('site:pause', () => {
+    if (state === 'running') toggleStartPause();
+  });
 
   // === INITIALISATION ===
   updateSpeedDisplay();

@@ -80,3 +80,8 @@
   grid-column: 3;
   grid-row: 2;
 }
+
+html[data-theme="dark"] .frogger-grid {
+  border-color: #475569;
+  background-color: #1f242b;
+}

@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Break-out</title>
     <meta name="description" content="Casse toutes les briques avec la balle et la raquette dans ce jeu Break-out.">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:title" content="Break-out">
+    <meta property="og:description" content="Casse toutes les briques avec la balle et la raquette dans ce jeu Break-out.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gubecke.github.io/index-break-out.html">
+    <meta property="og:image" content="https://gubecke.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Guillaume Becker Games">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="styles-break-out.css">
@@ -35,16 +48,21 @@
                 <span class="stat-label">Score</span>
                 <strong id="score">0</strong>
             </div>
+            <div class="stat">
+                <span class="stat-label">Meilleur score</span>
+                <strong id="best-score">0</strong>
+            </div>
         </div>
 
         <div class="breakout-board">
-            <canvas id="game" width="560" height="340" aria-label="Plateau du jeu Break-out">Ton navigateur ne supporte pas le canvas.</canvas>
+            <canvas id="game" width="560" height="340" aria-label="Plateau du jeu Break-out" aria-describedby="breakout-hint">Ton navigateur ne supporte pas le canvas.</canvas>
         </div>
 
         <div class="controls">
             <button id="start-button" type="button">Démarrer</button>
+            <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
         </div>
-        <p class="hint">Déplace la raquette avec ← →, la souris ou le doigt · Espace pour mettre en pause</p>
+        <p class="hint" id="breakout-hint">Déplace la raquette avec ← →, la souris ou le doigt · Espace pour mettre en pause</p>
     </main>
 
     <script src="site.js"></script>

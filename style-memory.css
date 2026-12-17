@@ -1,16 +1,5 @@
 /* === JEU MEMORY === */
 
-.memory-score {
-  font-size: 20px;
-  font-weight: bold;
-  margin: 0 0 6px;
-  text-align: center;
-}
-
-.memory-score strong {
-  color: #2e7d32;
-}
-
 .memory-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -18,9 +7,32 @@
   width: min(400px, 92vw);
   padding: 10px;
   margin-top: 8px;
-  background-color: #fff;
+  background-color: var(--card-bg);
   border-radius: 10px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 10px var(--shadow);
+}
+
+.memory-grid .memory-card {
+  display: block;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  border-radius: 8px;
+  line-height: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.memory-grid .memory-card:hover,
+.memory-grid .memory-card:active {
+  background-color: transparent;
+  transform: none;
+}
+
+.memory-grid .memory-card:focus-visible {
+  outline: 3px solid #1a73e8;
+  outline-offset: 2px;
 }
 
 .memory-grid img {
@@ -28,13 +40,18 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius: 8px;
-  cursor: pointer;
+  pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-.memory-grid img.matched {
+.memory-grid .memory-card.matched {
   cursor: default;
   outline: 3px solid #4CAF50;
   outline-offset: -3px;
+}
+
+.memory-grid .memory-card.matched:hover,
+.memory-grid .memory-card.matched:active {
+  background-color: transparent;
 }

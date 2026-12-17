@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Memory</title>
     <meta name="description" content="Retrouve les paires de cartes cachées dans ce jeu Memory.">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:title" content="Memory">
+    <meta property="og:description" content="Retrouve les paires de cartes cachées dans ce jeu Memory.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gubecke.github.io/index-memory.html">
+    <meta property="og:image" content="https://gubecke.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Guillaume Becker Games">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="style-memory.css">
@@ -30,13 +43,27 @@
 
     <main>
         <h1>Memory</h1>
-        <p class="memory-score">Paires trouvées : <strong id="result">0</strong> / 6</p>
+        <div class="hud">
+            <div class="stat">
+                <span class="stat-label">Paires trouvées</span>
+                <strong><span id="result">0</span> / 6</strong>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Coups</span>
+                <strong id="moves">0</strong>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Meilleur</span>
+                <strong id="best-score">–</strong>
+            </div>
+        </div>
         <p class="game-message neutral" id="game-message" role="status" aria-live="polite"></p>
-        <div class="memory-grid" id="memory-grid" aria-label="Cartes du jeu Memory"></div>
+        <div class="memory-grid" id="memory-grid" aria-label="Cartes du jeu Memory" aria-describedby="memory-hint"></div>
         <div class="controls">
             <button id="restart-button" type="button">Recommencer</button>
+            <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
         </div>
-        <p class="hint">Retourne deux cartes à la fois pour retrouver les six paires.</p>
+        <p class="hint" id="memory-hint">Retourne deux cartes à la fois pour retrouver les six paires. Le but est de terminer en un minimum de coups.</p>
     </main>
 
     <script src="site.js"></script>

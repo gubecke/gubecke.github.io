@@ -1,0 +1,121 @@
+/* === JEU 2048 === */
+
+.board-2048-container {
+  padding: 8px;
+  background-color: #8f7a66;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.board-2048 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: clamp(6px, 2vw, 10px);
+  width: min(384px, 86vw);
+  aspect-ratio: 1;
+  padding: clamp(6px, 2vw, 10px);
+  background-color: #bbada0;
+  border-radius: 8px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.board-2048:focus-visible {
+  outline: 3px solid #1a73e8;
+  outline-offset: 4px;
+}
+
+.cell-2048 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 6px;
+  background-color: rgba(238, 228, 218, 0.35);
+  font-weight: bold;
+  line-height: 1;
+  color: #776e65;
+  overflow: hidden;
+}
+
+/* Couleurs classiques des tuiles */
+.cell-2048.tile-2 { background-color: #eee4da; color: #776e65; }
+.cell-2048.tile-4 { background-color: #ede0c8; color: #776e65; }
+.cell-2048.tile-8 { background-color: #f2b179; color: #f9f6f2; }
+.cell-2048.tile-16 { background-color: #f59563; color: #f9f6f2; }
+.cell-2048.tile-32 { background-color: #f67c5f; color: #f9f6f2; }
+.cell-2048.tile-64 { background-color: #f65e3b; color: #f9f6f2; }
+.cell-2048.tile-128 { background-color: #edcf72; color: #f9f6f2; }
+.cell-2048.tile-256 { background-color: #edcc61; color: #f9f6f2; }
+.cell-2048.tile-512 { background-color: #edc850; color: #f9f6f2; }
+.cell-2048.tile-1024 { background-color: #edc53f; color: #f9f6f2; }
+.cell-2048.tile-2048 {
+  background-color: #edc22e;
+  color: #f9f6f2;
+  box-shadow: 0 0 18px rgba(243, 215, 116, 0.6);
+}
+.cell-2048.tile-super { background-color: #3c3a32; color: #f9f6f2; }
+
+/* Tailles de police selon le nombre de chiffres */
+.cell-2048.tile { font-size: clamp(1.1rem, 5.6vw, 2rem); }
+.cell-2048.tile-128,
+.cell-2048.tile-256,
+.cell-2048.tile-512 { font-size: clamp(0.95rem, 4.8vw, 1.7rem); }
+.cell-2048.tile-1024,
+.cell-2048.tile-2048,
+.cell-2048.tile-super { font-size: clamp(0.8rem, 4.1vw, 1.4rem); }
+.cell-2048.tile-xsmall { font-size: clamp(0.65rem, 3.4vw, 1.1rem); }
+
+@keyframes tileAppear {
+  0% { transform: scale(0.5); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes tilePop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.cell-2048.tile-new {
+  animation: tileAppear 0.15s ease;
+}
+
+.cell-2048.tile-merged {
+  animation: tilePop 0.16s ease;
+}
+
+/* Commandes tactiles */
+.dpad-2048 {
+  display: grid;
+  grid-template-columns: repeat(3, 54px);
+  grid-template-rows: repeat(2, 54px);
+  gap: 6px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.dpad-2048 button {
+  margin: 0;
+  padding: 0;
+  font-size: 22px;
+  background-color: #8f7a66;
+  color: #fff;
+}
+
+.dpad-2048 button:hover {
+  background-color: #7c6a58;
+}
+
+.dpad-2048 button:active {
+  background-color: #6b5a4a;
+  transform: scale(0.96);
+}
+
+.dpad-2048 .dir-up { grid-column: 2; grid-row: 1; }
+.dpad-2048 .dir-left { grid-column: 1; grid-row: 2; }
+.dpad-2048 .dir-down { grid-column: 2; grid-row: 2; }
+.dpad-2048 .dir-right { grid-column: 3; grid-row: 2; }

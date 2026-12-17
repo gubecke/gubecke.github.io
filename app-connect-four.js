@@ -1,93 +1,468 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const squares = document.querySelectorAll('.connect-grid div');
+  const gridContainer = document.getElementById('connect-grid');
   const result = document.getElementById('result');
   const turnInfo = document.getElementById('turn-info');
-  const displayCurrentPlayer = document.getElementById('current-player');
-  const playerColor = document.getElementById('player-color');
   const restartButton = document.getElementById('restart-button');
+  const shareButton = document.getElementById('share-button');
+  const modeSelect = document.getElementById('mode');
+  const difficultySelect = document.getElementById('difficulty');
+  const difficultyLabel = document.getElementById('difficulty-label');
 
-  let currentPlayer = 1;
+  const ROWS = 6;
+  const COLS = 7;
+  const HUMAN = 1;
+  const COMPUTER = 2;
+  const AI_DELAY = 450; // millisecondes avant le coup de l'ordinateur
+  const COLUMN_ORDER = [3, 2, 4, 1, 5, 0, 6];
+
+  let squares = [];
+  let currentPlayer = HUMAN;
   let gameOver = false;
+  let aiThinking = false;
+  let aiTimeout = null;
+  let shareText = '';
 
-  const winningArrays = [
-    [0, 1, 2, 3], [41, 40, 39, 38], [7, 8, 9, 10], [34, 33, 32, 31],
-    [14, 15, 16, 17], [27, 26, 25, 24], [21, 22, 23, 24], [20, 19, 18, 17],
-    [28, 29, 30, 31], [13, 12, 11, 10], [35, 36, 37, 38], [6, 5, 4, 3],
-    [0, 7, 14, 21], [41, 34, 27, 20], [1, 8, 15, 22], [40, 33, 26, 19],
-    [2, 9, 16, 23], [39, 32, 25, 18], [3, 10, 17, 24], [38, 31, 24, 17],
-    [4, 11, 18, 25], [37, 30, 23, 16], [5, 12, 19, 26], [36, 29, 22, 15],
-    [6, 13, 20, 27], [35, 28, 21, 14], [0, 8, 16, 24], [41, 33, 25, 17],
-    [7, 15, 23, 31], [34, 26, 18, 10], [14, 22, 30, 38], [27, 19, 11, 3],
-    [35, 29, 23, 17], [6, 12, 18, 24], [28, 22, 16, 10], [13, 19, 25, 31],
-    [21, 15, 9, 3], [20, 26, 32, 38], [36, 30, 24, 18], [5, 11, 17, 23],
-    [37, 31, 25, 19], [4, 10, 16, 22], [2, 10, 18, 26], [39, 31, 23, 15],
-    [1, 9, 17, 25], [40, 32, 24, 16], [9, 17, 25, 33], [8, 16, 24, 32],
-    [11, 17, 23, 29], [12, 18, 24, 30], [1, 2, 3, 4], [5, 4, 3, 2],
-    [8, 9, 10, 11], [12, 11, 10, 9], [15, 16, 17, 18], [19, 18, 17, 16],
-    [22, 23, 24, 25], [26, 25, 24, 23], [29, 30, 31, 32], [33, 32, 31, 30],
-    [36, 37, 38, 39], [40, 39, 38, 37], [7, 14, 21, 28], [8, 15, 22, 29],
-    [9, 16, 23, 30], [10, 17, 24, 31], [11, 18, 25, 32], [12, 19, 26, 33],
-    [13, 20, 27, 34]
-  ];
+  // === GRILLE ET DOM ===
 
-  function finishGame(message) {
-    gameOver = true;
-    result.textContent = message;
-    turnInfo.classList.add('hidden');
-  }
+  function buildGrid() {
+    gridContainer.innerHTML = '';
+    squares = [];
 
-  function checkBoard() {
-    for (const idxs of winningArrays) {
-      const cells = idxs.map(index => squares[index]);
-      if (cells.some(cell => !cell)) continue;
-
-      if (cells.every(cell => cell.classList.contains('player-one'))) {
-        finishGame('Le joueur 1 gagne !');
-        return;
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'connect-cell no-bounce';
+        cell.dataset.col = col;
+        cell.dataset.row = row;
+        cell.setAttribute('aria-label', 'Colonne ' + (col + 1) + ', ligne ' + (row + 1) + ' : vide');
+        cell.addEventListener('click', () => handleColumnClick(col));
+        gridContainer.appendChild(cell);
+        squares.push(cell);
       }
-      if (cells.every(cell => cell.classList.contains('player-two'))) {
-        finishGame('Le joueur 2 gagne !');
-        return;
-      }
-    }
-
-    const allTaken = Array.from(squares).every(square => square.classList.contains('taken'));
-    if (allTaken) {
-      finishGame('Match nul !');
     }
   }
 
-  squares.forEach((square, index) => {
-    square.addEventListener('click', () => {
-      if (gameOver) return;
-      if (square.classList.contains('taken')) return;
+  function cellAt(row, col) {
+    return squares[row * COLS + col];
+  }
 
-      // Le jeton descend : la case juste en dessous doit être prise (ou être le bas de la grille).
-      const below = index + 7;
-      if (below < squares.length && !squares[below].classList.contains('taken')) return;
+  function getDropRow(col) {
+    for (let row = ROWS - 1; row >= 0; row--) {
+      if (!cellAt(row, col).classList.contains('taken')) return row;
+    }
+    return -1;
+  }
 
-      square.classList.add('taken', currentPlayer === 1 ? 'player-one' : 'player-two');
+  function dropPiece(col, player) {
+    const row = getDropRow(col);
+    if (row === -1) return false;
+    const cell = cellAt(row, col);
+    cell.classList.add('taken', player === HUMAN ? 'player-one' : 'player-two');
+    cell.setAttribute('aria-label', 'Colonne ' + (col + 1) + ', ligne ' + (row + 1) + ' : jeton ' + (player === HUMAN ? 'rouge' : 'jaune'));
+    return true;
+  }
 
-      checkBoard();
+  function isSolo() {
+    return modeSelect.value === 'solo';
+  }
 
-      if (!gameOver) {
-        currentPlayer = currentPlayer === 1 ? 2 : 1;
-        displayCurrentPlayer.textContent = currentPlayer;
-        playerColor.textContent = currentPlayer === 1 ? '(jetons rouges)' : '(jetons jaunes)';
+  function readGrid() {
+    const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const cell = cellAt(row, col);
+        if (cell.classList.contains('player-one')) grid[row][col] = HUMAN;
+        else if (cell.classList.contains('player-two')) grid[row][col] = COMPUTER;
       }
+    }
+    return grid;
+  }
+
+  // === RÈGLES ===
+
+  function checkWinnerOn(grid) {
+    // Horizontales
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col <= COLS - 4; col++) {
+        const player = grid[row][col];
+        if (player &&
+            player === grid[row][col + 1] &&
+            player === grid[row][col + 2] &&
+            player === grid[row][col + 3]) {
+          return player;
+        }
+      }
+    }
+    // Verticales
+    for (let col = 0; col < COLS; col++) {
+      for (let row = 0; row <= ROWS - 4; row++) {
+        const player = grid[row][col];
+        if (player &&
+            player === grid[row + 1][col] &&
+            player === grid[row + 2][col] &&
+            player === grid[row + 3][col]) {
+          return player;
+        }
+      }
+    }
+    // Diagonales descendantes (haut gauche vers bas droite)
+    for (let row = 0; row <= ROWS - 4; row++) {
+      for (let col = 0; col <= COLS - 4; col++) {
+        const player = grid[row][col];
+        if (player &&
+            player === grid[row + 1][col + 1] &&
+            player === grid[row + 2][col + 2] &&
+            player === grid[row + 3][col + 3]) {
+          return player;
+        }
+      }
+    }
+    // Diagonales montantes (haut droite vers bas gauche)
+    for (let row = 0; row <= ROWS - 4; row++) {
+      for (let col = 3; col < COLS; col++) {
+        const player = grid[row][col];
+        if (player &&
+            player === grid[row + 1][col - 1] &&
+            player === grid[row + 2][col - 2] &&
+            player === grid[row + 3][col - 3]) {
+          return player;
+        }
+      }
+    }
+    return 0;
+  }
+
+  function validColumns(grid) {
+    const cols = [];
+    for (let col = 0; col < COLS; col++) {
+      if (grid[0][col] === 0) cols.push(col);
+    }
+    return cols;
+  }
+
+  function nextOpenRow(grid, col) {
+    for (let row = ROWS - 1; row >= 0; row--) {
+      if (grid[row][col] === 0) return row;
+    }
+    return -1;
+  }
+
+  function orderColumns(cols) {
+    return cols.slice().sort((a, b) => COLUMN_ORDER.indexOf(a) - COLUMN_ORDER.indexOf(b));
+  }
+
+  // === INTELLIGENCE ARTIFICIELLE ===
+
+  // Toutes les fenêtres de 4 cases alignées.
+  function forEachWindow(callback) {
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col <= COLS - 4; col++) {
+        callback([grid4(row, col), grid4(row, col + 1), grid4(row, col + 2), grid4(row, col + 3)]);
+      }
+    }
+    for (let col = 0; col < COLS; col++) {
+      for (let row = 0; row <= ROWS - 4; row++) {
+        callback([grid4(row, col), grid4(row + 1, col), grid4(row + 2, col), grid4(row + 3, col)]);
+      }
+    }
+    for (let row = 0; row <= ROWS - 4; row++) {
+      for (let col = 0; col <= COLS - 4; col++) {
+        callback([grid4(row, col), grid4(row + 1, col + 1), grid4(row + 2, col + 2), grid4(row + 3, col + 3)]);
+      }
+    }
+    for (let row = 0; row <= ROWS - 4; row++) {
+      for (let col = 3; col < COLS; col++) {
+        callback([grid4(row, col), grid4(row + 1, col - 1), grid4(row + 2, col - 2), grid4(row + 3, col - 3)]);
+      }
+    }
+  }
+
+  // Fonction remplacée dynamiquement pendant l'évaluation (grille courante).
+  let currentEvalGrid = null;
+
+  function grid4(row, col) {
+    return currentEvalGrid[row][col];
+  }
+
+  function evaluateGrid(grid) {
+    let score = 0;
+
+    // Bonus pour le centre.
+    for (let row = 0; row < ROWS; row++) {
+      if (grid[row][3] === COMPUTER) score += 3;
+      else if (grid[row][3] === HUMAN) score -= 3;
+    }
+
+    currentEvalGrid = grid;
+    forEachWindow(windowCells => {
+      let mine = 0;
+      let theirs = 0;
+      let empty = 0;
+      windowCells.forEach(value => {
+        if (value === COMPUTER) mine++;
+        else if (value === HUMAN) theirs++;
+        else empty++;
+      });
+
+      if (mine === 4) score += 1000000;
+      else if (theirs === 4) score -= 1000000;
+      else if (mine === 3 && empty === 1) score += 100;
+      else if (mine === 2 && empty === 2) score += 8;
+      else if (theirs === 3 && empty === 1) score -= 150;
+      else if (theirs === 2 && empty === 2) score -= 8;
     });
-  });
+    currentEvalGrid = null;
+
+    return score;
+  }
+
+  function minimax(grid, depth, alpha, beta, maximizing) {
+    const winner = checkWinnerOn(grid);
+    if (winner === COMPUTER) return 1000000 + depth; // gagne le plus vite possible
+    if (winner === HUMAN) return -1000000 - depth;
+
+    const cols = orderColumns(validColumns(grid));
+    if (depth === 0 || cols.length === 0) return evaluateGrid(grid);
+
+    if (maximizing) {
+      let best = -Infinity;
+      for (const col of cols) {
+        const row = nextOpenRow(grid, col);
+        grid[row][col] = COMPUTER;
+        best = Math.max(best, minimax(grid, depth - 1, alpha, beta, false));
+        grid[row][col] = 0;
+        alpha = Math.max(alpha, best);
+        if (beta <= alpha) break;
+      }
+      return best;
+    }
+
+    let best = Infinity;
+    for (const col of cols) {
+      const row = nextOpenRow(grid, col);
+      grid[row][col] = HUMAN;
+      best = Math.min(best, minimax(grid, depth - 1, alpha, beta, true));
+      grid[row][col] = 0;
+      beta = Math.min(beta, best);
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+
+  function chooseEasyMove(grid) {
+    const cols = validColumns(grid);
+    return cols[Math.floor(Math.random() * cols.length)];
+  }
+
+  function chooseNormalMove(grid) {
+    const cols = validColumns(grid);
+
+    // 1. Gagner si possible.
+    for (const col of cols) {
+      const row = nextOpenRow(grid, col);
+      grid[row][col] = COMPUTER;
+      const wins = checkWinnerOn(grid) === COMPUTER;
+      grid[row][col] = 0;
+      if (wins) return col;
+    }
+
+    // 2. Bloquer l'adversaire s'il peut gagner.
+    for (const col of cols) {
+      const row = nextOpenRow(grid, col);
+      grid[row][col] = HUMAN;
+      const blocks = checkWinnerOn(grid) === HUMAN;
+      grid[row][col] = 0;
+      if (blocks) return col;
+    }
+
+    // 3. Sinon, préférer le centre et une heuristique simple.
+    let bestScore = -Infinity;
+    let bestCols = [];
+    for (const col of cols) {
+      const row = nextOpenRow(grid, col);
+      grid[row][col] = COMPUTER;
+      let score = evaluateGrid(grid);
+      if (col === 3) score += 6;
+      else if (col === 2 || col === 4) score += 3;
+      grid[row][col] = 0;
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestCols = [col];
+      } else if (score === bestScore) {
+        bestCols.push(col);
+      }
+    }
+    return bestCols[Math.floor(Math.random() * bestCols.length)];
+  }
+
+  function chooseHardMove(grid) {
+    const cols = orderColumns(validColumns(grid));
+    let bestScore = -Infinity;
+    let bestCols = [];
+
+    for (const col of cols) {
+      const row = nextOpenRow(grid, col);
+      grid[row][col] = COMPUTER;
+      // Profondeur totale de 4 coups (celui-ci compris).
+      const score = minimax(grid, 3, -Infinity, Infinity, false);
+      grid[row][col] = 0;
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestCols = [col];
+      } else if (score === bestScore) {
+        bestCols.push(col);
+      }
+    }
+
+    if (bestCols.length === 0) return null;
+    return bestCols[Math.floor(Math.random() * bestCols.length)];
+  }
+
+  function chooseComputerColumn() {
+    const grid = readGrid();
+    if (validColumns(grid).length === 0) return null;
+
+    const difficulty = difficultySelect.value;
+    if (difficulty === 'easy') return chooseEasyMove(grid);
+    if (difficulty === 'normal') return chooseNormalMove(grid);
+    return chooseHardMove(grid);
+  }
+
+  // === AFFICHAGE ===
+
+  function setTurnInfo(html) {
+    turnInfo.innerHTML = html;
+  }
+
+  function updateTurnDisplay() {
+    if (currentPlayer === HUMAN) {
+      setTurnInfo('Au tour du joueur <strong id="current-player">1</strong> <span id="player-color">(jetons rouges)</span>');
+    } else if (isSolo()) {
+      setTurnInfo("L'ordinateur réfléchit… <strong id=\"current-player\" class=\"hidden\">2</strong> <span id=\"player-color\">(jetons jaunes)</span>");
+    } else {
+      setTurnInfo('Au tour du joueur <strong id="current-player">2</strong> <span id="player-color">(jetons jaunes)</span>');
+    }
+  }
+
+  // === DÉROULEMENT DE LA PARTIE ===
+
+  function handleColumnClick(col) {
+    if (gameOver || aiThinking) return;
+    if (isSolo() && currentPlayer !== HUMAN) return;
+    makeMove(col, currentPlayer);
+  }
+
+  function makeMove(col, player) {
+    if (getDropRow(col) === -1) return;
+
+    dropPiece(col, player);
+    Site.sound.play('drop');
+
+    const winner = checkWinnerOn(readGrid());
+    if (winner) {
+      finishGame(winner);
+      return;
+    }
+
+    if (squares.every(cell => cell.classList.contains('taken'))) {
+      finishGame(0);
+      return;
+    }
+
+    currentPlayer = player === HUMAN ? COMPUTER : HUMAN;
+    updateTurnDisplay();
+
+    if (isSolo() && currentPlayer === COMPUTER) {
+      scheduleComputerMove();
+    }
+  }
+
+  function scheduleComputerMove() {
+    aiThinking = true;
+    clearTimeout(aiTimeout);
+    aiTimeout = setTimeout(() => {
+      aiThinking = false;
+      if (gameOver || !isSolo() || currentPlayer !== COMPUTER) return;
+      const col = chooseComputerColumn();
+      if (col !== null && col !== undefined) makeMove(col, COMPUTER);
+    }, AI_DELAY);
+  }
+
+  function finishGame(winner) {
+    gameOver = true;
+    aiThinking = false;
+    clearTimeout(aiTimeout);
+    turnInfo.classList.add('hidden');
+    shareText = '';
+    shareButton.classList.add('hidden');
+
+    if (isSolo()) {
+      if (winner === HUMAN) {
+        result.textContent = 'Le joueur 1 gagne !';
+        Site.recordWin('connect-four');
+        Site.unlockAchievement('connect4-win');
+        const hard = difficultySelect.value === 'hard';
+        if (hard) Site.unlockAchievement('connect4-hard');
+        Site.sound.play('win');
+        shareText = hard
+          ? "J'ai battu l'ordinateur à Connect-four en mode Difficile sur Guillaume Becker Games !"
+          : "J'ai battu l'ordinateur à Connect-four sur Guillaume Becker Games !";
+        shareButton.classList.remove('hidden');
+      } else if (winner === COMPUTER) {
+        result.textContent = "L'ordinateur gagne !";
+        Site.recordPlay('connect-four');
+        Site.sound.play('lose');
+      } else {
+        result.textContent = 'Match nul !';
+        Site.recordPlay('connect-four');
+        Site.sound.play('draw');
+      }
+    } else if (winner === HUMAN) {
+      result.textContent = 'Le joueur 1 gagne !';
+      Site.sound.play('win');
+    } else if (winner === COMPUTER) {
+      result.textContent = 'Le joueur 2 gagne !';
+      Site.sound.play('win');
+    } else {
+      result.textContent = 'Match nul !';
+      Site.sound.play('draw');
+    }
+  }
 
   function resetGame() {
-    squares.forEach(square => square.classList.remove('taken', 'player-one', 'player-two'));
-    currentPlayer = 1;
+    clearTimeout(aiTimeout);
+    aiThinking = false;
     gameOver = false;
+    currentPlayer = HUMAN;
+    shareText = '';
+    shareButton.classList.add('hidden');
     result.textContent = '';
+
+    squares.forEach(cell => {
+      cell.classList.remove('taken', 'player-one', 'player-two');
+      cell.setAttribute('aria-label', 'Colonne ' + (Number(cell.dataset.col) + 1) + ', ligne ' + (Number(cell.dataset.row) + 1) + ' : vide');
+    });
+
     turnInfo.classList.remove('hidden');
-    displayCurrentPlayer.textContent = '1';
-    playerColor.textContent = '(jetons rouges)';
+
+    const solo = isSolo();
+    difficultySelect.classList.toggle('hidden', !solo);
+    difficultyLabel.classList.toggle('hidden', !solo);
+
+    updateTurnDisplay();
   }
 
+  buildGrid();
+
   restartButton.addEventListener('click', resetGame);
+  modeSelect.addEventListener('change', resetGame);
+  difficultySelect.addEventListener('change', resetGame);
+  shareButton.addEventListener('click', () => {
+    if (shareText) Site.shareScore('Connect-four', shareText);
+  });
+
   resetGame();
 });

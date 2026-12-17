@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const ctx = canvas.getContext('2d');
   const scoreDisplay = document.getElementById('score');
   const startButton = document.getElementById('start-button');
+  const bestScoreDisplay = document.getElementById('best-score');
+  const shareButton = document.getElementById('share-button');
 
   const W = canvas.width;   // 560
   const H = canvas.height;  // 340
@@ -55,6 +57,11 @@ document.addEventListener('DOMContentLoaded', () => {
     ball.vy = -ball.speed * Math.cos(angle);
   }
 
+  function updateBestDisplay() {
+    const best = Site.getRecord('breakout').best;
+    bestScoreDisplay.textContent = best === null ? '0' : String(best);
+  }
+
   function updateButton() {
     if (state === 'running') {
       startButton.textContent = 'Pause';
@@ -70,6 +77,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function resetGame() {
     score = 0;
     scoreDisplay.textContent = '0';
+    if (shareButton) shareButton.classList.add('hidden');
+    updateBestDisplay();
     paddle.x = (W - paddle.w) / 2;
     createBricks();
     resetBall();
@@ -102,7 +111,18 @@ document.addEventListener('DOMContentLoaded', () => {
     state = result;
     keys.left = false;
     keys.right = false;
+    Site.saveScore('breakout', score);
+    updateBestDisplay();
+    if (result === 'win') {
+      Site.recordWin('breakout');
+      Site.unlockAchievement('breakout-win');
+      Site.sound.play('win');
+    } else {
+      Site.recordPlay('breakout');
+      Site.sound.play('lose');
+    }
     updateButton();
+    if (shareButton) shareButton.classList.remove('hidden');
     draw();
   }
 
@@ -150,6 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const angle = relative * maxAngle;
       ball.vx = ball.speed * Math.sin(angle);
       ball.vy = -ball.speed * Math.cos(angle);
+      Site.sound.play('paddle');
     }
 
     // Briques
@@ -165,6 +186,8 @@ document.addEventListener('DOMContentLoaded', () => {
         brick.alive = false;
         score++;
         scoreDisplay.textContent = score;
+        Site.sound.play('brick');
+        if (score === 1) Site.unlockAchievement('breakout-first');
 
         const withinX = ball.x > brick.x && ball.x < brick.x + brick.w;
         const withinY = ball.y > brick.y && ball.y < brick.y + brick.h;
@@ -332,6 +355,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // === BOUTON ===
   startButton.addEventListener('click', toggleStart);
+
+  if (shareButton) {
+    shareButton.addEventListener('click', () => {
+      Site.shareScore('Break-out', "J'ai marqué " + score + ' points à Break-out sur Guillaume Becker Games !');
+    });
+  }
+
+  // Pause automatique (onglet caché ou menu ouvert).
+  document.addEventListener('site:pause', () => {
+    if (state === 'running') toggleStart();
+  });
 
   // === INITIALISATION ===
   resetGame();

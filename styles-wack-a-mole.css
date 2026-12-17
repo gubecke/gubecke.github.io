@@ -41,3 +41,21 @@
   background-color: #dff0d8;
   background-image: url("mole.jpg");
 }
+
+html[data-theme="dark"] .mole-grid .square:not(.mole) {
+  background-color: #223026;
+  border-color: #475569;
+}
+
+html[data-theme="dark"] .mole-grid .square:not(.mole):hover {
+  background-color: #2c3d31;
+}
+
+html[data-theme="dark"] .mole-grid .square:not(.mole):active {
+  background-color: #34473a;
+}
+
+html[data-theme="dark"] .mole-grid .square.mole {
+  background-color: #223026;
+  background-image: url("mole.jpg");
+}

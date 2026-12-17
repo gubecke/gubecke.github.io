@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Space-Invaders</title>
     <meta name="description" content="Élimine les envahisseurs de l'espace avant qu'ils n'atteignent le bas de la grille.">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:title" content="Space-Invaders">
+    <meta property="og:description" content="Élimine les envahisseurs de l'espace avant qu'ils n'atteignent le bas de la grille.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gubecke.github.io/index-space-invaders.html">
+    <meta property="og:image" content="https://gubecke.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Guillaume Becker Games">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="style-space-invaders.css">
@@ -36,12 +49,16 @@
                 <strong id="score">0</strong>
             </div>
             <div class="stat">
+                <span class="stat-label">Meilleur score</span>
+                <strong id="best-score">0</strong>
+            </div>
+            <div class="stat">
                 <span class="stat-label">Vitesse</span>
                 <strong id="speed">500 ms</strong>
             </div>
         </div>
 
-        <div class="invaders-grid" id="invaders-grid" aria-label="Grille du jeu Space-Invaders"></div>
+        <div class="invaders-grid" id="invaders-grid" aria-label="Grille du jeu Space-Invaders" aria-describedby="invaders-hint"></div>
 
         <div class="invaders-actions">
             <button id="less-difficulty-button" type="button" aria-label="Baisser la vitesse">Vitesse −</button>
@@ -55,7 +72,11 @@
             <button id="touch-right" type="button" aria-label="Déplacer à droite">▶</button>
         </div>
 
-        <p class="hint">← → pour déplacer le tireur · ↑ ou Tirer pour lancer un laser · Espace pour mettre en pause</p>
+        <div class="controls">
+            <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
+        </div>
+
+        <p class="hint" id="invaders-hint">← → pour déplacer le tireur · ↑ ou Tirer pour lancer un laser · Espace pour mettre en pause</p>
     </main>
 
     <script src="site.js"></script>

@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const carsLeft = document.querySelectorAll('.car-left');
   const carsRight = document.querySelectorAll('.car-right');
   const moveButtons = document.querySelectorAll('.dpad button');
+  const winsDisplay = document.getElementById('wins');
+  const shareButton = document.getElementById('share-button');
 
   const width = 9;
   const totalTime = 20;
@@ -18,6 +20,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let timerId = null;
   let outcomeTimerId = null;
   let state = 'idle'; // idle, running, paused, gameover, win
+
+  function updateWinsDisplay() {
+    winsDisplay.textContent = String(Site.getRecord('frogger').wins);
+  }
 
   function updateButton() {
     if (state === 'running') {
@@ -58,6 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
     timeLeftDisplay.textContent = currentTime;
     resultDisplay.textContent = '–';
     state = 'idle';
+    if (shareButton) shareButton.classList.add('hidden');
+    updateWinsDisplay();
     updateButton();
   }
 
@@ -90,6 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     squares[currentIndex].classList.add('frog');
+    Site.sound.play('move');
   }
 
   function autoMoveElements() {
@@ -188,6 +197,16 @@ document.addEventListener('DOMContentLoaded', () => {
   function endGame(result) {
     stopTimers();
     state = result;
+    if (result === 'win') {
+      Site.recordWin('frogger');
+      Site.unlockAchievement('frogger-win');
+      Site.sound.play('win');
+      if (shareButton) shareButton.classList.remove('hidden');
+    } else {
+      Site.recordPlay('frogger');
+      Site.sound.play('lose');
+    }
+    updateWinsDisplay();
     updateButton();
     resultDisplay.textContent = result === 'win' ? 'Gagné !' : 'Perdu !';
   }
@@ -235,22 +254,41 @@ document.addEventListener('DOMContentLoaded', () => {
     button.addEventListener('click', () => moveFrog(button.dataset.move));
   });
 
+  function pauseGame() {
+    if (state !== 'running') return;
+    stopTimers();
+    state = 'paused';
+    updateButton();
+    resultDisplay.textContent = 'En pause';
+  }
+
+  function resumeGame() {
+    if (state !== 'paused') return;
+    state = 'running';
+    updateButton();
+    resultDisplay.textContent = 'En cours…';
+    startTimers();
+  }
+
   startPauseButton.addEventListener('click', () => {
     if (state === 'running') {
-      stopTimers();
-      state = 'paused';
-      updateButton();
-      resultDisplay.textContent = 'En pause';
+      pauseGame();
     } else if (state === 'paused') {
-      state = 'running';
-      updateButton();
-      resultDisplay.textContent = 'En cours…';
-      startTimers();
+      resumeGame();
     } else {
       // Partie pas encore lancée ou terminée : nouvelle partie.
       startGame();
     }
   });
+
+  if (shareButton) {
+    shareButton.addEventListener('click', () => {
+      Site.shareScore('Frogger', "J'ai réussi à traverser à Frogger sur Guillaume Becker Games !");
+    });
+  }
+
+  // Pause automatique (onglet caché ou menu ouvert).
+  document.addEventListener('site:pause', pauseGame);
 
   resetGame();
 });

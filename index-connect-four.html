@@ -4,7 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Connect-four</title>
-    <meta name="description" content="Joue au Connect-four à deux joueurs : aligne quatre jetons pour gagner.">
+    <meta name="description" content="Joue au Connect-four contre l'ordinateur ou à deux joueurs : aligne quatre jetons pour gagner.">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:title" content="Connect-four">
+    <meta property="og:description" content="Joue au Connect-four contre l'ordinateur ou à deux joueurs : aligne quatre jetons pour gagner.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gubecke.github.io/index-connect-four.html">
+    <meta property="og:image" content="https://gubecke.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Guillaume Becker Games">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="style-connect-four.css">
@@ -23,29 +36,40 @@
             <li><a href="index-connect-four.html">Connect-four</a></li>
             <li><a href="index-space-invaders.html">Space-Invaders</a></li>
             <li><a href="index-checkers.html">Checkers</a></li>
-            <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-Tac-Toe</a></li>
             <li><a href="index-snake.html">Snake</a></li>
         </ul>
     </nav>
 
     <main>
         <h1>Connect-four</h1>
+
+        <div class="game-options">
+            <label for="mode">Mode
+                <select id="mode">
+                    <option value="solo" selected>Contre l'ordinateur</option>
+                    <option value="two">2 joueurs</option>
+                </select>
+            </label>
+            <label for="difficulty" id="difficulty-label">Difficulté
+                <select id="difficulty">
+                    <option value="easy">Facile</option>
+                    <option value="normal" selected>Normale</option>
+                    <option value="hard">Difficile</option>
+                </select>
+            </label>
+        </div>
+
         <p class="connect-info" id="turn-info">Au tour du joueur <strong id="current-player">1</strong> <span id="player-color">(jetons rouges)</span></p>
         <p id="result" role="status" aria-live="polite"></p>
 
-        <div class="connect-grid" role="grid" aria-label="Grille Connect-four">
-            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-        </div>
+        <div class="connect-grid" id="connect-grid" role="grid" aria-label="Grille Connect-four"></div>
 
         <div class="controls">
             <button id="restart-button" type="button">Rejouer</button>
+            <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
         </div>
-        <p class="hint">Clique sur une colonne pour poser un jeton. Aligne quatre jetons pour gagner.</p>
+        <p class="hint" id="connect-hint">Clique sur une colonne pour poser un jeton. Aligne quatre jetons pour gagner. En solo, tu joues les jetons rouges contre l'ordinateur (jaunes).</p>
     </main>
 
     <script src="site.js"></script>
