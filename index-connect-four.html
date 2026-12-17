@@ -1,44 +1,54 @@
 <!DOCTYPE html>
 <html lang="fr" dir="ltr">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Connect-four</title>
-        <link rel="stylesheet" href="style-connect-four.css">
-    </head>
-    <body>
-    <button id="menu-toggle">☰ Menu</button>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connect-four</title>
+    <meta name="description" content="Joue au Connect-four à deux joueurs : aligne quatre jetons pour gagner.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="style-connect-four.css">
+</head>
+<body>
+    <button id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false">☰ Menu</button>
 
-    <nav id="side-menu" class="side-menu">
-      <ul>
-        <li><a href="index.html">Accueil</a></li>
-        <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
-        <li><a href="index-memory.html">Memory</a></li>
-        <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
-        <li><a href="index-break-out.html">Break-out</a></li>
-        <li><a href="index-frogger.html">Frogger</a></li>
-        <li><a href="index-connect-four.html">Connect-four</a></li>
-        <li><a href="index-space-invaders.html">Space-Invaders</a></li>
-        <li><a href="index-checkers.html">Checkers</a></li>
-        <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
-        <li><a href="index-snake.html">Snake</a></li>
-      </ul>
+    <nav id="side-menu" class="side-menu" aria-label="Menu des jeux">
+        <ul>
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
+            <li><a href="index-memory.html">Memory</a></li>
+            <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
+            <li><a href="index-break-out.html">Break-out</a></li>
+            <li><a href="index-frogger.html">Frogger</a></li>
+            <li><a href="index-connect-four.html">Connect-four</a></li>
+            <li><a href="index-space-invaders.html">Space-Invaders</a></li>
+            <li><a href="index-checkers.html">Checkers</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
+            <li><a href="index-snake.html">Snake</a></li>
+        </ul>
     </nav>
 
-        <main>
-            <h3>The current Player is: Player <span id="current-player">1</span></h3>
-            <h3 id="result"></h3>
+    <main>
+        <h1>Connect-four</h1>
+        <p class="connect-info" id="turn-info">Au tour du joueur <strong id="current-player">1</strong> <span id="player-color">(jetons rouges)</span></p>
+        <p id="result" role="status" aria-live="polite"></p>
 
-            <div class="grid" role="grid" aria-label="Grille Connect Four">
-                <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-                <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-                <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-                <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-                <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-                <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-            </div>
-        </main>
+        <div class="connect-grid" role="grid" aria-label="Grille Connect-four">
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+        </div>
 
-        <script src="app-connect-four.js"></script>
-    </body>
+        <div class="controls">
+            <button id="restart-button" type="button">Rejouer</button>
+        </div>
+        <p class="hint">Clique sur une colonne pour poser un jeton. Aligne quatre jetons pour gagner.</p>
+    </main>
+
+    <script src="site.js"></script>
+    <script src="app-connect-four.js"></script>
+</body>
 </html>

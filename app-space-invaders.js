@@ -1,199 +1,334 @@
-const moreDifficult = document.querySelector('#more-difficulty-button');
-const startGame = document.querySelector('#start-button');
-const lessDifficult = document.querySelector('#less-difficulty-button');
-const grid = document.querySelector('.grid');
-const resultsDisplay = document.querySelector('.results');
-const speedDisplay = document.querySelector('.speed-display');
+document.addEventListener('DOMContentLoaded', () => {
+  const moreDifficult = document.getElementById('more-difficulty-button');
+  const startButton = document.getElementById('start-button');
+  const lessDifficult = document.getElementById('less-difficulty-button');
+  const grid = document.getElementById('invaders-grid');
+  const resultsDisplay = document.getElementById('score');
+  const speedDisplay = document.getElementById('speed');
+  const leftTouch = document.getElementById('touch-left');
+  const rightTouch = document.getElementById('touch-right');
+  const shootTouch = document.getElementById('touch-shoot');
 
-let currentShooterIndex = 202;
-let width = 15;
-let direction = 1;
-let invadersId;
-let goingRight = true;
-let aliensRemoved = [];
-let results = 0;
-let invadersSpeed = 500;
-let gameStarted = false;
+  const width = 15;
+  const totalCells = width * width;
+  const initialShooterIndex = 202;
+  const alienStart = [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+    15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+    30, 31, 32, 33, 34, 35, 36, 37, 38, 39
+  ];
+  const minSpeed = 150;
+  const maxSpeed = 1500;
+  const speedStep = 50;
+  const gameOverRow = 13; // si les envahisseurs descendent jusqu'à cette ligne, c'est perdu
 
-// Création des cases
-for (let i = 0; i < 225; i++) {
-  const square = document.createElement("div");
-  grid.appendChild(square);
-}
-
-const squares = Array.from(document.querySelectorAll('.grid div'));
-
-const alienInvaders = [
-  0,1,2,3,4,5,6,7,8,9,
-  15,16,17,18,19,20,21,22,23,24,
-  30,31,32,33,34,35,36,37,38,39
-];
-
-function draw() {
-  for (let i = 0; i < alienInvaders.length; i++) {
-    if (!aliensRemoved.includes(i)) {
-      squares[alienInvaders[i]].classList.add('invader');
-    }
+  // Création des cases de la grille
+  for (let i = 0; i < totalCells; i++) {
+    const square = document.createElement('div');
+    grid.appendChild(square);
   }
-}
+  const squares = Array.from(grid.children);
 
-function remove() {
-  for (let i = 0; i < alienInvaders.length; i++) {
-    squares[alienInvaders[i]].classList.remove('invader');
+  let currentShooterIndex = initialShooterIndex;
+  let goingRight = true;
+  let direction = 1;
+  let invaderPositions = [...alienStart];
+  let aliensRemoved = new Set();
+  let invadersId = null;
+  let laserIds = new Set();
+  let results = 0;
+  let invadersSpeed = 500;
+  let state = 'idle'; // idle, running, paused, gameover, win
+
+  function updateSpeedDisplay() {
+    speedDisplay.textContent = invadersSpeed + ' ms';
   }
-}
 
-draw();
-
-squares[currentShooterIndex].classList.add('shooter');
-
-function moveShooter(e) {
-  squares[currentShooterIndex].classList.remove('shooter');
-  switch(e.key) {
-    case 'ArrowLeft':
-      if (currentShooterIndex % width !== 0) currentShooterIndex -= 1;
-      break;
-    case 'ArrowRight':
-      if (currentShooterIndex % width < width - 1) currentShooterIndex += 1;
-      break;
+  function updateScoreDisplay() {
+    resultsDisplay.textContent = String(results);
   }
-  squares[currentShooterIndex].classList.add('shooter');
-}
-document.addEventListener('keydown', moveShooter);
 
-function moveInvaders() {
-  const leftEdge = alienInvaders[0] % width === 0;
-  const rightEdge = alienInvaders[alienInvaders.length - 1] % width === width - 1;
-  remove();
-
-  if (rightEdge && goingRight) {
-    for (let i = 0; i < alienInvaders.length; i++) {
-      alienInvaders[i] += width + 1;
-      direction = -1;
-      goingRight = false;
+  function updateStartButton() {
+    if (state === 'running') {
+      startButton.textContent = 'Pause';
+    } else if (state === 'paused') {
+      startButton.textContent = 'Reprendre';
+    } else if (state === 'gameover' || state === 'win') {
+      startButton.textContent = 'Rejouer';
+    } else {
+      startButton.textContent = 'Démarrer';
     }
   }
 
-  if (leftEdge && !goingRight) {
-    for (let i = 0; i < alienInvaders.length; i++) {
-      alienInvaders[i] += width - 1;
-      direction = 1;
-      goingRight = true;
-    }
+  function alivePositions() {
+    return invaderPositions.filter((position, index) => !aliensRemoved.has(index));
   }
 
-  for (let i = 0; i < alienInvaders.length; i++) {
-    alienInvaders[i] += direction;
+  function drawAliens() {
+    squares.forEach(square => square.classList.remove('invader'));
+    alivePositions().forEach(position => {
+      if (squares[position]) squares[position].classList.add('invader');
+    });
   }
 
-  draw();
-
-  if (squares[currentShooterIndex].classList.contains('invader', 'shooter')) {
-    resultsDisplay.innerHTML = 'GAME OVER';
-    clearInterval(invadersId);
+  function drawShooter() {
+    squares.forEach(square => square.classList.remove('shooter'));
+    squares[currentShooterIndex].classList.add('shooter');
   }
 
-  for (let i = 0; i < alienInvaders.length; i++) {
-    if (alienInvaders[i] > (squares.length)) {
-      resultsDisplay.innerHTML = 'GAME OVER';
+  function stopInvaderTimer() {
+    if (invadersId !== null) {
       clearInterval(invadersId);
+      invadersId = null;
     }
   }
-  if (aliensRemoved.length === alienInvaders.length) {
-    resultsDisplay.innerHTML = 'YOU WIN';
-    clearInterval(invadersId);
+
+  function stopLasers() {
+    laserIds.forEach(id => clearInterval(id));
+    laserIds.clear();
+    squares.forEach(square => square.classList.remove('laser', 'boom'));
   }
-}
 
-// Fonction tirer laser
-function shoot(e) {
-  let laserId;
-  let currentLaserIndex = currentShooterIndex;
+  function startInvaderTimer() {
+    stopInvaderTimer();
+    invadersId = setInterval(moveInvaders, invadersSpeed);
+  }
 
-  function moveLaser() {
-    squares[currentLaserIndex].classList.remove('laser');
-    currentLaserIndex -= width;
-    if(currentLaserIndex < 0) {
-      clearInterval(laserId);
+  function resetGame() {
+    stopInvaderTimer();
+    stopLasers();
+    squares.forEach(square => square.classList.remove('invader', 'shooter', 'laser', 'boom'));
+    invaderPositions = [...alienStart];
+    aliensRemoved = new Set();
+    currentShooterIndex = initialShooterIndex;
+    goingRight = true;
+    direction = 1;
+    results = 0;
+    state = 'idle';
+    updateScoreDisplay();
+    drawAliens();
+    drawShooter();
+    updateStartButton();
+  }
+
+  function startNewGame() {
+    resetGame();
+    state = 'running';
+    updateStartButton();
+    startInvaderTimer();
+  }
+
+  function endGame(result) {
+    stopInvaderTimer();
+    stopLasers();
+    state = result;
+    updateStartButton();
+    resultsDisplay.textContent = result === 'win' ? 'Victoire !' : 'Game Over';
+  }
+
+  function toggleStartPause() {
+    if (state === 'running') {
+      stopInvaderTimer();
+      stopLasers();
+      state = 'paused';
+      updateStartButton();
+    } else if (state === 'paused') {
+      state = 'running';
+      updateStartButton();
+      startInvaderTimer();
+    } else {
+      // Partie pas encore lancée ou terminée : nouvelle partie.
+      startNewGame();
+    }
+  }
+
+  function moveInvaders() {
+    if (state !== 'running') return;
+
+    const alive = alivePositions();
+    if (alive.length === 0) {
+      endGame('win');
       return;
     }
-    squares[currentLaserIndex].classList.add('laser');
 
-    if(squares[currentLaserIndex].classList.contains('invader')) {
-      squares[currentLaserIndex].classList.remove('laser');
-      squares[currentLaserIndex].classList.remove('invader');
-      squares[currentLaserIndex].classList.add('boom');
+    const atRightEdge = alive.some(position => position % width === width - 1);
+    const atLeftEdge = alive.some(position => position % width === 0);
 
-      setTimeout(() => squares[currentLaserIndex].classList.remove('boom'), 300);
-      clearInterval(laserId);
+    if (atRightEdge && goingRight) {
+      invaderPositions = invaderPositions.map(position => position + width + 1);
+      goingRight = false;
+      direction = -1;
+    } else if (atLeftEdge && !goingRight) {
+      invaderPositions = invaderPositions.map(position => position + width - 1);
+      goingRight = true;
+      direction = 1;
+    }
 
-      const alienRemoved = alienInvaders.indexOf(currentLaserIndex);
-      aliensRemoved.push(alienRemoved);
-      results++;
-      resultsDisplay.innerHTML = results;
+    invaderPositions = invaderPositions.map(position => position + direction);
+    drawAliens();
+
+    const aliveAfter = alivePositions();
+    if (aliveAfter.some(position => position >= width * gameOverRow)) {
+      endGame('gameover');
+      return;
+    }
+
+    if (squares[currentShooterIndex].classList.contains('invader')) {
+      endGame('gameover');
     }
   }
 
-  switch(e.key) {
-    case 'ArrowUp':
-      laserId = setInterval(moveLaser, 100);
-      break;
+  function shoot() {
+    if (state !== 'running') return;
+
+    let currentLaserIndex = currentShooterIndex;
+
+    const laserId = setInterval(() => {
+      if (currentLaserIndex >= 0 && currentLaserIndex < totalCells) {
+        squares[currentLaserIndex].classList.remove('laser');
+      }
+      currentLaserIndex -= width;
+
+      if (currentLaserIndex < 0) {
+        clearInterval(laserId);
+        laserIds.delete(laserId);
+        return;
+      }
+
+      squares[currentLaserIndex].classList.add('laser');
+
+      if (squares[currentLaserIndex].classList.contains('invader')) {
+        squares[currentLaserIndex].classList.remove('laser');
+        squares[currentLaserIndex].classList.remove('invader');
+        squares[currentLaserIndex].classList.add('boom');
+
+        const boomIndex = currentLaserIndex;
+        setTimeout(() => squares[boomIndex].classList.remove('boom'), 300);
+        clearInterval(laserId);
+        laserIds.delete(laserId);
+
+        const removedIndex = invaderPositions.findIndex(
+          (position, index) => !aliensRemoved.has(index) && position === currentLaserIndex
+        );
+
+        if (removedIndex !== -1) {
+          aliensRemoved.add(removedIndex);
+          if (state === 'running') {
+            results++;
+            updateScoreDisplay();
+          }
+          if (aliensRemoved.size === invaderPositions.length) {
+            endGame('win');
+          }
+        }
+      }
+    }, 90);
+
+    laserIds.add(laserId);
   }
-}
-document.addEventListener('keydown', shoot);
 
-// Met à jour la vitesse affichée
-function updateSpeedDisplay() {
-  speedDisplay.textContent = `Vitesse : ${invadersSpeed} ms`;
-}
+  function moveShooter(step) {
+    if (state !== 'running') return;
 
-// Met à jour la difficulté et la vitesse
-function updateDifficulty(newSpeed) {
-  clearInterval(invadersId);
-  invadersSpeed = newSpeed;
-  updateSpeedDisplay();
-  if (gameStarted) {
-    invadersId = setInterval(moveInvaders, invadersSpeed);
+    const nextIndex = currentShooterIndex + step;
+    if (step === -1 && currentShooterIndex % width === 0) return;
+    if (step === 1 && currentShooterIndex % width === width - 1) return;
+    if (nextIndex < 0 || nextIndex >= totalCells) return;
+
+    squares[currentShooterIndex].classList.remove('shooter');
+    currentShooterIndex = nextIndex;
+    squares[currentShooterIndex].classList.add('shooter');
   }
-}
 
-lessDifficult.addEventListener('click', () => {
-  if (invadersSpeed < 2000) {
-    updateDifficulty(invadersSpeed + 50);
+  // === CLAVIER ===
+  function handleKeyDown(event) {
+    const key = event.key.toLowerCase();
+
+    if (key === ' ' || event.code === 'Space') {
+      event.preventDefault();
+      toggleStartPause();
+      return;
+    }
+
+    if (key === 'enter' && (state === 'gameover' || state === 'win')) {
+      event.preventDefault();
+      startNewGame();
+      return;
+    }
+
+    if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(key)) {
+      event.preventDefault();
+    }
+
+    if (key === 'arrowleft') {
+      moveShooter(-1);
+    } else if (key === 'arrowright') {
+      moveShooter(1);
+    } else if (key === 'arrowup') {
+      shoot();
+    }
   }
-});
 
-moreDifficult.addEventListener('click', () => {
-  if (invadersSpeed > 100) {
-    updateDifficulty(invadersSpeed - 50);
+  document.addEventListener('keydown', handleKeyDown);
+
+  // === BOUTONS TACTILES ===
+  function bindHold(button, action) {
+    let holdId = null;
+    let startTimeout = null;
+
+    function start() {
+      action();
+      startTimeout = setTimeout(() => {
+        holdId = setInterval(action, 110);
+      }, 250);
+    }
+
+    function stop() {
+      clearTimeout(startTimeout);
+      if (holdId !== null) {
+        clearInterval(holdId);
+        holdId = null;
+      }
+    }
+
+    button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      start();
+    });
+    button.addEventListener('pointerup', stop);
+    button.addEventListener('pointerleave', stop);
+    button.addEventListener('pointercancel', stop);
+    button.addEventListener('contextmenu', (event) => event.preventDefault());
+    // Accessibilité clavier : la touche Entrée déclenche un clic sans pointerdown.
+    button.addEventListener('click', (event) => {
+      if (event.detail === 0) action();
+    });
   }
-});
 
-startGame.addEventListener('click', () => {
-  if (!gameStarted) {
-    invadersId = setInterval(moveInvaders, invadersSpeed);
-    gameStarted = true;
-  }
-});
+  bindHold(leftTouch, () => moveShooter(-1));
+  bindHold(rightTouch, () => moveShooter(1));
+  shootTouch.addEventListener('click', shoot);
 
-// Animation bouton au clic (déjà dans ton code)
-const allButtons = document.querySelectorAll('button');
-
-allButtons.forEach(button => {
-  button.addEventListener('click', () => {
-    button.classList.remove('clicked'); // reset si déjà cliqué
-    void button.offsetWidth; // force le reflow pour relancer l'animation
-    button.classList.add('clicked');
+  // === BOUTONS ===
+  lessDifficult.addEventListener('click', () => {
+    if (invadersSpeed < maxSpeed) {
+      invadersSpeed += speedStep;
+      updateSpeedDisplay();
+      if (state === 'running') startInvaderTimer();
+    }
   });
+
+  moreDifficult.addEventListener('click', () => {
+    if (invadersSpeed > minSpeed) {
+      invadersSpeed -= speedStep;
+      updateSpeedDisplay();
+      if (state === 'running') startInvaderTimer();
+    }
+  });
+
+  startButton.addEventListener('click', toggleStartPause);
+
+  // === INITIALISATION ===
+  updateSpeedDisplay();
+  resetGame();
 });
-
-// === MENU TOGGLE ===
-const menuToggle = document.getElementById('menu-toggle');
-const sideMenu = document.getElementById('side-menu');
-
-menuToggle.addEventListener('click', () => {
-  sideMenu.classList.toggle('open');
-});
-
-// Initialisation affichage vitesse
-updateSpeedDisplay();

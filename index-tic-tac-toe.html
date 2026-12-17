@@ -1,35 +1,44 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-    <head>
-        <meta charset="UTF-8">
-        <title>Tic-tac-Toe</title>
-        <link rel="stylesheet" href="styles-tic-tac-toe.css">
-        <script src="app-tic-tac-toe.js"></script>
-        <script>
-        </script>
-    </head>
-    <body>
-              <!-- Bouton pour ouvrir/fermer le menu -->
-  <button id="menu-toggle">☰ Menu</button>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tic-Tac-Toe</title>
+    <meta name="description" content="Joue au Tic-Tac-Toe à deux joueurs : aligne trois symboles pour gagner.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="styles-tic-tac-toe.css">
+</head>
+<body>
+    <button id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false">☰ Menu</button>
 
-  <!-- Menu latéral -->
-  <nav id="side-menu" class="side-menu">
-    <ul>
-      <li><a href="index.html">Accueil</a></li>
-      <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
-      <li><a href="index-memory.html">Memory</a></li>
-      <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
-      <li><a href="index-break-out.html">Break-out</a></li>
-      <li><a href="index-frogger.html">Frogger</a></li>
-      <li><a href="index-connect-four.html">Connect-four</a></li>
-      <li><a href="index-space-invaders.html">Space-Invaders</a></li>
-      <li><a href="index-checkers.html">Checkers</a></li>
-      <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
-      <li><a href="index-snake.html">Snake</a></li>
-    </ul>
-  </nav>
-        <main>
-            <div id="board"></div>  
-        </main>
-    </body>
+    <nav id="side-menu" class="side-menu" aria-label="Menu des jeux">
+        <ul>
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
+            <li><a href="index-memory.html">Memory</a></li>
+            <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
+            <li><a href="index-break-out.html">Break-out</a></li>
+            <li><a href="index-frogger.html">Frogger</a></li>
+            <li><a href="index-connect-four.html">Connect-four</a></li>
+            <li><a href="index-space-invaders.html">Space-Invaders</a></li>
+            <li><a href="index-checkers.html">Checkers</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-Tac-Toe</a></li>
+            <li><a href="index-snake.html">Snake</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <h1>Tic-Tac-Toe</h1>
+        <p class="game-message neutral" id="status" role="status" aria-live="polite">Au tour de X</p>
+        <div id="board" role="grid" aria-label="Grille de Tic-Tac-Toe"></div>
+        <div class="controls">
+            <button id="restart-button" type="button">Rejouer</button>
+        </div>
+        <p class="hint">Le joueur X commence. Aligne trois symboles identiques pour gagner.</p>
+    </main>
+
+    <script src="site.js"></script>
+    <script src="app-tic-tac-toe.js"></script>
+</body>
 </html>

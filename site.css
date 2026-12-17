@@ -1,0 +1,253 @@
+/* === STYLES COMMUNS À TOUT LE SITE === */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f2f2f2;
+  color: #333;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 76px 12px 32px;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 0 0 14px;
+  text-align: center;
+}
+
+h2 {
+  font-size: 22px;
+  margin: 10px 0;
+}
+
+p {
+  line-height: 1.45;
+}
+
+img {
+  max-width: 100%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* === BOUTONS === */
+
+button {
+  font-family: inherit;
+  background-color: #4CAF50;
+  border: none;
+  color: #fff;
+  padding: 12px 20px;
+  margin: 8px;
+  font-size: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  touch-action: manipulation;
+}
+
+button:hover {
+  background-color: #45a049;
+}
+
+button:active {
+  transform: scale(0.98);
+  background-color: #3e8e41;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #1a73e8;
+  outline-offset: 2px;
+}
+
+@keyframes buttonBounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.9); }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+button.clicked {
+  animation: buttonBounce 0.3s ease;
+}
+
+/* === MENU === */
+
+#menu-toggle {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 1100;
+  margin: 0;
+  padding: 12px 18px;
+  font-size: 18px;
+  background-color: #333;
+  color: #fff;
+}
+
+#menu-toggle:hover {
+  background-color: #555;
+}
+
+#menu-toggle:active {
+  background-color: #444;
+}
+
+.side-menu {
+  position: fixed;
+  top: 0;
+  left: -270px;
+  width: 250px;
+  height: 100vh;
+  height: 100dvh;
+  background-color: #222;
+  color: #fff;
+  padding: 68px 0 24px;
+  overflow-y: auto;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.5);
+  transition: left 0.3s ease;
+  z-index: 1050;
+}
+
+.side-menu.open {
+  left: 0;
+}
+
+.side-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.side-menu ul li {
+  margin: 0;
+}
+
+.side-menu ul li a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 18px;
+  padding: 12px 20px;
+  display: block;
+  transition: background-color 0.2s ease;
+}
+
+.side-menu ul li a:hover {
+  background-color: #444;
+}
+
+.side-menu ul li a.active {
+  background-color: #444;
+  font-weight: bold;
+  border-left: 4px solid #4CAF50;
+  padding-left: 16px;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 1040;
+}
+
+.menu-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* === ÉLÉMENTS PARTAGÉS DES JEUX === */
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  padding: 8px 14px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.stat-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #666;
+}
+
+.stat strong {
+  font-size: 22px;
+  color: #2e7d32;
+}
+
+.game-message {
+  min-height: 26px;
+  margin: 10px 0 0;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  color: #2e7d32;
+}
+
+.game-message.error {
+  color: #c62828;
+}
+
+.game-message.neutral {
+  color: #444;
+}
+
+.hint {
+  font-size: 13px;
+  color: #666;
+  text-align: center;
+  margin: 12px 0 0;
+  max-width: 480px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.controls button {
+  margin: 0;
+}

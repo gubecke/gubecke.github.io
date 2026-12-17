@@ -1,41 +1,64 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
-  <meta charset="UTF-8" />
-  <title>Space-Invaders</title>
-  <link rel="stylesheet" href="style-space-invaders.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Space-Invaders</title>
+    <meta name="description" content="Élimine les envahisseurs de l'espace avant qu'ils n'atteignent le bas de la grille.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="style-space-invaders.css">
 </head>
 <body>
+    <button id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false">☰ Menu</button>
 
-  <button id="menu-toggle">☰ Menu</button>
+    <nav id="side-menu" class="side-menu" aria-label="Menu des jeux">
+        <ul>
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
+            <li><a href="index-memory.html">Memory</a></li>
+            <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
+            <li><a href="index-break-out.html">Break-out</a></li>
+            <li><a href="index-frogger.html">Frogger</a></li>
+            <li><a href="index-connect-four.html">Connect-four</a></li>
+            <li><a href="index-space-invaders.html">Space-Invaders</a></li>
+            <li><a href="index-checkers.html">Checkers</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
+            <li><a href="index-snake.html">Snake</a></li>
+        </ul>
+    </nav>
 
-  <nav id="side-menu" class="side-menu">
-    <ul>
-      <li><a href="index.html">Accueil</a></li>
-      <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
-      <li><a href="index-memory.html">Memory</a></li>
-      <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
-      <li><a href="index-break-out.html">Break-out</a></li>
-      <li><a href="index-frogger.html">Frogger</a></li>
-      <li><a href="index-connect-four.html">Connect-four</a></li>
-      <li><a href="index-space-invaders.html">Space-Invaders</a></li>
-      <li><a href="index-checkers.html">Checkers</a></li>
-      <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
-      <li><a href="index-snake.html">Snake</a></li>
-    </ul>
-  </nav>
+    <main>
+        <h1>Space-Invaders</h1>
+        <div class="hud">
+            <div class="stat">
+                <span class="stat-label">Score</span>
+                <strong id="score">0</strong>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Vitesse</span>
+                <strong id="speed">500 ms</strong>
+            </div>
+        </div>
 
-  <main>
-    <button id="more-difficulty-button">difficulty +1</button>
-    <button id="start-button">start</button>
-    <button id="less-difficulty-button">difficulty -1</button>
+        <div class="invaders-grid" id="invaders-grid" aria-label="Grille du jeu Space-Invaders"></div>
 
-    <div class="speed-display">Vitesse : 500 ms</div>
-    <h1 class="results">0</h1>
-    <div class="grid"></div>
+        <div class="invaders-actions">
+            <button id="less-difficulty-button" type="button" aria-label="Baisser la vitesse">Vitesse −</button>
+            <button id="start-button" type="button">Démarrer</button>
+            <button id="more-difficulty-button" type="button" aria-label="Augmenter la vitesse">Vitesse +</button>
+        </div>
 
+        <div class="invaders-touch" aria-label="Commandes tactiles">
+            <button id="touch-left" type="button" aria-label="Déplacer à gauche">◀</button>
+            <button id="touch-shoot" type="button">Tirer</button>
+            <button id="touch-right" type="button" aria-label="Déplacer à droite">▶</button>
+        </div>
 
+        <p class="hint">← → pour déplacer le tireur · ↑ ou Tirer pour lancer un laser · Espace pour mettre en pause</p>
+    </main>
 
-  <script src="app-space-invaders.js"></script>
+    <script src="site.js"></script>
+    <script src="app-space-invaders.js"></script>
 </body>
 </html>

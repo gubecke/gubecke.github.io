@@ -1,37 +1,48 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-  <head>
-    <meta charset="utf-8">
-    <title>Rock Paper Scissors</title>
-  </head>
-  <body>
-<!-- Bouton pour ouvrir/fermer le menu -->
-  <button id="menu-toggle">☰ Menu</button>
-
-  <!-- Menu latéral -->
-  <nav id="side-menu" class="side-menu">
-    <ul>
-      <li><a href="index.html">Accueil</a></li>
-      <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
-      <li><a href="index-memory.html">Memory</a></li>
-      <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
-      <li><a href="index-break-out.html">Break-out</a></li>
-      <li><a href="index-frogger.html">Frogger</a></li>
-      <li><a href="index-connect-four.html">Connect-four</a></li>
-      <li><a href="index-space-invaders.html">Space-Invaders</a></li>
-      <li><a href="index-checkers.html">Checkers</a></li>
-      <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
-      <li><a href="index-snake.html">Snake</a></li>
-    </ul>
-  </nav>
-    <h2>Computer Choice: <span id="computer-choice"></span></h2>
-    <h2>Your Choice: <span id="user-choice"></span></h2>
-    <h2>Result: <span id="result"></span></h2>
-
-    <button id="rock">rock</button>
-    <button id="paper">paper</button>
-    <button id="scissors">scissors</button>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rock-Paper-Scissors</title>
+    <meta name="description" content="Joue au pierre-feuille-ciseaux contre l'ordinateur.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="styles-rock-paper-scissors.css">
-    <script src="app-rock-paper-scissors.js" charset="utf-8"></script>
-  </body>
+</head>
+<body>
+    <button id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false">☰ Menu</button>
+
+    <nav id="side-menu" class="side-menu" aria-label="Menu des jeux">
+        <ul>
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
+            <li><a href="index-memory.html">Memory</a></li>
+            <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
+            <li><a href="index-break-out.html">Break-out</a></li>
+            <li><a href="index-frogger.html">Frogger</a></li>
+            <li><a href="index-connect-four.html">Connect-four</a></li>
+            <li><a href="index-space-invaders.html">Space-Invaders</a></li>
+            <li><a href="index-checkers.html">Checkers</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
+            <li><a href="index-snake.html">Snake</a></li>
+        </ul>
+    </nav>
+
+    <main class="rps">
+        <h1>Rock-Paper-Scissors</h1>
+        <p class="rps-line">Ordinateur : <span id="computer-choice">–</span></p>
+        <p class="rps-line">Votre choix : <span id="user-choice">–</span></p>
+        <p class="rps-result" id="result" role="status" aria-live="polite">Choisis une option pour jouer.</p>
+
+        <div class="rps-choices">
+            <button id="rock" type="button">🪨 Pierre</button>
+            <button id="paper" type="button">📄 Feuille</button>
+            <button id="scissors" type="button">✂️ Ciseaux</button>
+        </div>
+        <p class="hint">La pierre casse les ciseaux, les ciseaux coupent la feuille et la feuille enveloppe la pierre.</p>
+    </main>
+
+    <script src="site.js"></script>
+    <script src="app-rock-paper-scissors.js"></script>
+</body>
 </html>

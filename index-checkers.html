@@ -1,35 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr" dir="ltr">
 <head>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const menuToggle = document.getElementById('menu-toggle');
-            const sideMenu = document.getElementById('side-menu');
-
-            if (menuToggle && sideMenu) {
-                menuToggle.addEventListener('click', () => {
-                sideMenu.classList.toggle('open')
-                })
-            }
-
-            const allButtons = document.querySelectorAll('button');
-
-            allButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    button.classList.remove('clicked');
-                    void button.offsetWidth;
-                    button.classList.add('clicked');
-                })
-            })
-        })
-    </script>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Checkers</title>
+    <meta name="description" content="Joue aux dames (Checkers) contre l'ordinateur.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="style-checkers.css">
-    <title>checkers</title>
 </head>
 <body>
- <button id="menu-toggle">☰ Menu</button>
-    <nav id="side-menu" class="side-menu">
+    <button id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false">☰ Menu</button>
+
+    <nav id="side-menu" class="side-menu" aria-label="Menu des jeux">
         <ul>
             <li><a href="index.html">Accueil</a></li>
             <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
@@ -44,18 +27,20 @@
             <li><a href="index-snake.html">Snake</a></li>
         </ul>
     </nav>
-    <header>
-        <h1>Checker Game</h1>
-        <div id="tour">Tour : <span id="joueur-actuel">1 (vous)</span></div>
-    </header>
+
     <main>
-        <div id="plateau"></div>
+        <h1>Checkers</h1>
+        <div id="tour">Tour : <span id="joueur-actuel">1 (Vous)</span></div>
+        <div id="plateau" aria-label="Plateau de dames"></div>
+        <p class="game-message neutral" id="game-message" role="status" aria-live="polite"></p>
         <div class="info-jeu">
-            <p>Vous (Blanc) : <span id="score-j1">12 pions</span></p>            
-            <p>IA (Noir) : <span id="score-j2">12 pions</span></p> 
-            <button id="nouvelle-partie">Nouvelle partie</button>        
+            <p>Vous (Blancs) : <strong id="score-j1">12</strong> pions · IA (Noirs) : <strong id="score-j2">12</strong> pions</p>
+            <button id="nouvelle-partie" type="button">Nouvelle partie</button>
         </div>
+        <p class="hint">Clique sur un de tes pions blancs, puis sur une case jaune pour le déplacer ou capturer.</p>
     </main>
+
+    <script src="site.js"></script>
     <script type="module" src="main-checkers.js"></script>
 </body>
-</html> 
+</html>

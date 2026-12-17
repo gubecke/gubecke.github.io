@@ -1,102 +1,114 @@
 class AI {
-  constructor(game) {
-    this.game = game;
-  }
-
-  play() {
-    this.game.state.isAIPlaying = true;
-    const move = this.calculateBestMove();
-    if (move) {
-      setTimeout(() => {
-        this.game.board.selectPiece(move.piece.row, move.piece.col);
-        this.game.board.movePiece(move.move);
-        this.game.state.isAIPlaying = false;
-        this.game.switchPlayer();
-      }, 500);
-    }
-  }
-
-  calculateBestMove() {
-    const possibleMoves = this.getAllPossibleMoves();
-    if (possibleMoves.length === 0) return null;
-
-    const capturesOnly = possibleMoves.filter(m => m.move.capture);
-    if (capturesOnly.length > 0) {
-      return this.selectBestCapture(capturesOnly);
+    constructor(game) {
+        this.game = game;
     }
 
-    return this.selectBestPositionalMove(possibleMoves);
-  }
+    play() {
+        if (this.game.state.gameOver) return;
 
-  getAllPossibleMoves() {
-    const moves = [];
-    for (let row = 0; row < this.game.board.BOARD_SIZE; row++) {
-      for (let col = 0; col < this.game.board.BOARD_SIZE; col++) {
-        const piece = this.game.board.getPiece(row, col);
-        if (piece && piece.player === 2) {
-          const pieceMoves = piece.calculatePossibleMoves(this.game.board);
-          pieceMoves.forEach(move => {
-            moves.push({
-              piece: piece,
-              move: move
-            });
-          });
+        this.game.state.isAIPlaying = true;
+        const move = this.calculateBestMove();
+
+        if (!move) {
+            // Aucun coup possible : l'IA perd la partie (le jeu ne reste pas bloqué).
+            this.game.state.isAIPlaying = false;
+            this.game.endGame(this.game.PLAYERS.HUMAN);
+            return;
         }
-      }
+
+        setTimeout(() => {
+            if (this.game.state.gameOver) {
+                this.game.state.isAIPlaying = false;
+                return;
+            }
+            this.game.board.selectPiece(move.piece.row, move.piece.col);
+            this.game.board.movePiece(move.move);
+            this.game.state.isAIPlaying = false;
+            this.game.switchPlayer();
+        }, 500);
     }
-    return moves;
-  }
 
-  selectBestCapture(captures) {
-    const scoredCaptures = captures.map(capture => ({
-      ...capture,
-      score: this.evaluateCapture(capture)
-    }));
+    calculateBestMove() {
+        const possibleMoves = this.getAllPossibleMoves();
+        if (possibleMoves.length === 0) return null;
 
-    return this.selectBestMove(scoredCaptures);
-  }
+        const capturesOnly = possibleMoves.filter(m => m.move.capture);
+        if (capturesOnly.length > 0) {
+            return this.selectBestCapture(capturesOnly);
+        }
 
-  evaluateCapture(capture) {
-    let score = 10;
-    if (capture.piece.isKing) score += 2;
+        return this.selectBestPositionalMove(possibleMoves);
+    }
 
-    const capturedPiece = this.game.board.getPiece(
-      capture.move.capture.row,
-      capture.move.capture.col
-    );
-    if (capturedPiece && capturedPiece.isKing) score += 3;
+    getAllPossibleMoves() {
+        const moves = [];
+        for (let row = 0; row < this.game.board.BOARD_SIZE; row++) {
+            for (let col = 0; col < this.game.board.BOARD_SIZE; col++) {
+                const piece = this.game.board.getPiece(row, col);
+                if (piece && piece.player === 2) {
+                    const pieceMoves = piece.calculatePossibleMoves(this.game.board);
+                    pieceMoves.forEach(move => {
+                        moves.push({
+                            piece: piece,
+                            move: move
+                        });
+                    });
+                }
+            }
+        }
+        return moves;
+    }
 
-    score += this.evaluatePosition(capture.move.row, capture.move.col);
+    selectBestCapture(captures) {
+        const scoredCaptures = captures.map(capture => ({
+            ...capture,
+            score: this.evaluateCapture(capture)
+        }));
 
-    return score;
-  }
+        return this.selectBestMove(scoredCaptures);
+    }
 
-  selectBestPositionalMove(moves) {
-    const scoredMoves = moves.map(move => ({
-      ...move,
-      score: this.evaluatePosition(move.move.row, move.move.col)
-    }));
+    evaluateCapture(capture) {
+        let score = 10;
+        if (capture.piece.isKing) score += 2;
 
-    return this.selectBestMove(scoredMoves);
-  }
+        const capturedPiece = this.game.board.getPiece(
+            capture.move.capture.row,
+            capture.move.capture.col
+        );
+        if (capturedPiece && capturedPiece.isKing) score += 3;
 
-  evaluatePosition(row, col) {
-    let score = 0;
-    score += (row / this.game.board.BOARD_SIZE) * 2;
+        score += this.evaluatePosition(capture.move.row, capture.move.col);
 
-    const distanceFromCenter = Math.abs(col - this.game.board.BOARD_SIZE / 2);
-    score += (this.game.board.BOARD_SIZE / 2 - distanceFromCenter) / 2;
+        return score;
+    }
 
-    if (col === 0 || col === this.game.board.BOARD_SIZE - 1) score += 1;
+    selectBestPositionalMove(moves) {
+        const scoredMoves = moves.map(move => ({
+            ...move,
+            score: this.evaluatePosition(move.move.row, move.move.col)
+        }));
 
-    return score;
-  }
+        return this.selectBestMove(scoredMoves);
+    }
 
-  selectBestMove(scoredMoves) {
-    const maxScore = Math.max(...scoredMoves.map(m => m.score));
-    const bestMoves = scoredMoves.filter(m => m.score === maxScore);
-    return bestMoves[Math.floor(Math.random() * bestMoves.length)];
-  }
+    evaluatePosition(row, col) {
+        let score = 0;
+        score += (row / this.game.board.BOARD_SIZE) * 2;
+
+        const distanceFromCenter = Math.abs(col - this.game.board.BOARD_SIZE / 2);
+        score += (this.game.board.BOARD_SIZE / 2 - distanceFromCenter) / 2;
+
+        if (col === 0 || col === this.game.board.BOARD_SIZE - 1) score += 1;
+
+        return score;
+    }
+
+    selectBestMove(scoredMoves) {
+        const maxScore = Math.max(...scoredMoves.map(m => m.score));
+        const bestMoves = scoredMoves.filter(m => m.score === maxScore);
+        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
 }
 
 export default AI;

@@ -1,47 +1,29 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* === JEU CHECKERS === */
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f0f0f0;
-  display: flex;
-  flex-direction: column;
-  align-items:center;
-  min-height: 100vh;
-  padding: 20px;
-}
-
-header {
+#tour {
+  font-size: 18px;
+  font-weight: bold;
+  margin: 0 0 10px;
   text-align: center;
-  margin-bottom: 20px;
-}
-
-h1 {
-  color: #333;
-  margin-bottom: 10px;
 }
 
 #plateau {
   display: grid;
-  grid-template-columns: repeat(10, 50px);
-  grid-template-rows: repeat(10, 50px);
+  grid-template-columns: repeat(10, 1fr);
+  width: min(500px, 100%);
+  aspect-ratio: 1;
   gap: 1px;
   background: #8b4513;
-  padding: 10px;
+  padding: 6px;
   border-radius: 8px;
-  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 
 .case {
-  width: 50px;
-  height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer
+  cursor: pointer;
 }
 
 .case-claire {
@@ -53,230 +35,46 @@ h1 {
 }
 
 .pion {
-  width: 40px;
-  height: 40px;
+  width: 78%;
+  aspect-ratio: 1;
   border-radius: 50%;
   border: 2px solid #333;
-  transition: transform .3s ease;
+  transition: transform 0.2s ease;
+  pointer-events: none;
 }
 
 .pion-j1 {
   background: #fff;
 }
+
 .pion-j2 {
-  background: #000;
+  background: #1a1a1a;
+  border-color: #e5e7eb;
 }
 
 .pion.selectionne {
   transform: scale(1.1);
-  box-shadow: 0 0 10px rgba(255,255,0,.5)
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.9);
 }
 
 .case-possible {
-  background: rgba(255,255,0,.5);
-}
-
-.info-jeu {
-  margin-top: 20px;
-  text-align: center;
-}
-
-#nouvelle-partie {
-  margin-top: 10px;
-  padding: 10px 20px;
-  background: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition:background .2s ease-in-out;
-  &:hover {
-    background: #45a049;
-  }
-}
-
-footer {
-  margin-top: 20px;
-  color: #666;
-  text-align: center;
+  background: #f6e05e;
 }
 
 .dame {
   border: 4px solid gold;
 }
 
-@keyframes capture {
-  0% {transform: scale(1)}
-  50% {transform: scale(1.2)}
-  100% {transform: scale(0)}
-}
-
-.capture {
-  animation: capture .5s forwards;
-}
-
-  /* Style général */
-body {
-  font-family: 'Arial', sans-serif;
-  background-color: #f4f4f4;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
-  color: #333;
-}
-
-header {
-  width: 100%;
-  padding: 10px 0;
+.info-jeu {
+  margin-top: 14px;
   text-align: center;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1000;
-  color: black;
 }
 
-nav ul {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
+.info-jeu p {
+  margin: 6px 0;
+  font-size: 16px;
 }
 
-nav ul li {
-  display: inline;
-  margin: 0 15px;
-}
-
-nav ul li a {
-  color: white;
-  text-decoration: none;
-  font-size: 18px;
-  padding: 5px 10px;
-}
-
-nav ul li a:hover {
-  background-color: #575757;
-  border-radius: 5px;
-}
-
-h2 {
-  font-size: 24px;
-  margin: 10px 0;
-}
-
-h2, button {
-  text-align: center;
-  margin: 20px;
-  display: inline-block;
-  padding: 10px 20px;
-}
-
-body {
-  background-color: #f2f2f2;
-}
-
-button:hover {
-  background-color: #45a049;
-}
-
-button:active {
-  transform: scale(0.98);
-  background-color: #3e8e41;
-}
-
-/* Animation bouton au clic */
-@keyframes buttonBounce {
-  0% { transform: scale(1); }
-  30% { transform: scale(0.9); }
-  50% { transform: scale(1.05); }
-  70% { transform: scale(0.95); }
-  100% { transform: scale(1); }
-}
-
-button.clicked {
-  animation: buttonBounce 0.3s ease;
-}
-
-/* === AJOUTS MENU === */
-
-/* Bouton menu */
-#menu-toggle {
-  position: fixed;
-  top: 15px;
-  left: 15px;
-  background-color: #333;
-  color: white;
-  border: none;
-  padding: 12px 18px;
-  font-size: 18px;
-  border-radius: 6px;
-  cursor: pointer;
-  z-index: 1100;
-  transition: background-color 0.3s ease;
-}
-
-#menu-toggle:hover {
-  background-color: #555;
-}
-
-/* Menu latéral */
-.side-menu {
-  position: fixed;
-  top: 0;
-  left: -250px; /* caché à gauche */
-  width: 250px;
-  height: 100vh;
-  background-color: #222;
-  color: white;
-  padding-top: 60px;
-  box-shadow: 2px 0 5px rgba(0,0,0,0.5);
-  transition: left 0.3s ease;
-  z-index: 1050;
-}
-
-.side-menu.open {
-  left: 0; /* visible */
-}
-
-.side-menu ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.side-menu ul li {
-  margin: 15px 0;
-}
-
-.side-menu ul li a {
-  color: white;
-  text-decoration: none;
-  font-size: 18px;
-  padding: 10px 20px;
-  display: block;
-  transition: background-color 0.2s ease;
-}
-
-.side-menu ul li a:hover {
-  background-color: #444;
-}
-
-/* Style du score */
-.results {
-  font-size: 40px;
-  color: #333;
-  margin-top: 15px;
-  font-weight: bold;
-}
-
-/* Style affichage vitesse */
-.speed-display {
-  font-size: 18px;
-  margin: 10px 20px;
-  font-weight: 600;
-  color: #555;
+#nouvelle-partie {
+  margin-top: 8px;
 }

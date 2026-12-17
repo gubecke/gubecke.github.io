@@ -1,118 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr" dir="ltr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Frogger</title>
-    <link rel="stylesheet" type="text/css" href="style-frogger.css">
+    <meta name="description" content="Aide la grenouille à traverser la route et la rivière dans ce jeu Frogger.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="style-frogger.css">
 </head>
 <body>
-      <!-- Bouton pour ouvrir/fermer le menu -->
-  <button id="menu-toggle">☰ Menu</button>
+    <button id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false">☰ Menu</button>
 
-  <!-- Menu latéral -->
-  <nav id="side-menu" class="side-menu">
-    <ul>
-      <li><a href="index.html">Accueil</a></li>
-      <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
-      <li><a href="index-memory.html">Memory</a></li>
-      <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
-      <li><a href="index-break-out.html">Break-out</a></li>
-      <li><a href="index-frogger.html">Frogger</a></li>
-      <li><a href="index-connect-four.html">Connect-four</a></li>
-      <li><a href="index-space-invaders.html">Space-Invaders</a></li>
-      <li><a href="index-checkers.html">Checkers</a></li>
-      <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
-      <li><a href="index-snake.html">Snake</a></li>
-    </ul>
-  </nav>
+    <nav id="side-menu" class="side-menu" aria-label="Menu des jeux">
+        <ul>
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
+            <li><a href="index-memory.html">Memory</a></li>
+            <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
+            <li><a href="index-break-out.html">Break-out</a></li>
+            <li><a href="index-frogger.html">Frogger</a></li>
+            <li><a href="index-connect-four.html">Connect-four</a></li>
+            <li><a href="index-space-invaders.html">Space-Invaders</a></li>
+            <li><a href="index-checkers.html">Checkers</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-Tac-Toe</a></li>
+            <li><a href="index-snake.html">Snake</a></li>
+        </ul>
+    </nav>
 
-    <h3>Seconds left: <span id="time-left">20</span></h3>
-    <h3>Result: <span id="result"></span></h3>
-    <botton><Start>
-    <button id="start-pause-button">Start/Pause</button>
-    <div class="grid">
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div class="ending-block"></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div class="log-left l1"></div>
-        <div class="log-left l2"></div>
-        <div class="log-left l3"></div>
-        <div class="log-left l4"></div>
-        <div class="log-left l5"></div>
-        <div class="log-left l1"></div>
-        <div class="log-left l2"></div>
-        <div class="log-left l3"></div>
-        <div class="log-left l4"></div>
-        <div class="log-right l5"></div>
-        <div class="log-right l1"></div>
-        <div class="log-right l2"></div>
-        <div class="log-right l3"></div>
-        <div class="log-right l4"></div>
-        <div class="log-right l5"></div>
-        <div class="log-right l1"></div>
-        <div class="log-right l2"></div>
-        <div class="log-right l3"></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div class="car-left c1"></div>
-        <div class="car-left c2"></div>
-        <div class="car-left c3"></div>
-        <div class="car-left c1"></div>
-        <div class="car-left c2"></div>
-        <div class="car-left c3"></div>
-        <div class="car-left c1"></div>
-        <div class="car-left c2"></div>
-        <div class="car-left c3"></div>
-        <div class="car-right c1"></div>
-        <div class="car-right c2"></div>
-        <div class="car-right c3"></div>
-        <div class="car-right c1"></div>
-        <div class="car-right c2"></div>
-        <div class="car-right c3"></div>
-        <div class="car-right c1"></div>
-        <div class="car-right c2"></div>
-        <div class="car-right c3"></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div class="starting-block frog"></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-    </div>
+    <main>
+        <h1>Frogger</h1>
+        <div class="hud">
+            <div class="stat">
+                <span class="stat-label">Temps restant</span>
+                <strong id="time-left">20</strong>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Résultat</span>
+                <strong id="result" role="status" aria-live="polite">–</strong>
+            </div>
+        </div>
+
+        <div class="frogger-grid" aria-label="Grille du jeu Frogger">
+            <!-- Ligne 1 : arrivée -->
+            <div></div><div></div><div></div><div></div><div class="ending-block"></div><div></div><div></div><div></div><div></div>
+            <!-- Ligne 2 : zone d'arrivée -->
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            <!-- Ligne 3 : troncs -->
+            <div class="log-left l1"></div><div class="log-left l2"></div><div class="log-left l3"></div><div class="log-left l4"></div><div class="log-left l5"></div><div class="log-left l1"></div><div class="log-left l2"></div><div class="log-left l3"></div><div class="log-left l4"></div>
+            <!-- Ligne 4 : troncs -->
+            <div class="log-right l5"></div><div class="log-right l1"></div><div class="log-right l2"></div><div class="log-right l3"></div><div class="log-right l4"></div><div class="log-right l5"></div><div class="log-right l1"></div><div class="log-right l2"></div><div class="log-right l3"></div>
+            <!-- Ligne 5 : rivière -->
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            <!-- Ligne 6 : voitures -->
+            <div class="car-left c1"></div><div class="car-left c2"></div><div class="car-left c3"></div><div class="car-left c1"></div><div class="car-left c2"></div><div class="car-left c3"></div><div class="car-left c1"></div><div class="car-left c2"></div><div class="car-left c3"></div>
+            <!-- Ligne 7 : voitures -->
+            <div class="car-right c1"></div><div class="car-right c2"></div><div class="car-right c3"></div><div class="car-right c1"></div><div class="car-right c2"></div><div class="car-right c3"></div><div class="car-right c1"></div><div class="car-right c2"></div><div class="car-right c3"></div>
+            <!-- Ligne 8 : route -->
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            <!-- Ligne 9 : départ -->
+            <div></div><div></div><div></div><div></div><div class="starting-block frog"></div><div></div><div></div><div></div><div></div>
+        </div>
+
+        <div class="controls">
+            <button id="start-pause-button" type="button">Démarrer</button>
+        </div>
+
+        <div class="dpad" aria-label="Commandes tactiles">
+            <button class="up" type="button" data-move="up" aria-label="Aller en haut">▲</button>
+            <button class="left" type="button" data-move="left" aria-label="Aller à gauche">◀</button>
+            <button class="down" type="button" data-move="down" aria-label="Aller en bas">▼</button>
+            <button class="right" type="button" data-move="right" aria-label="Aller à droite">▶</button>
+        </div>
+
+        <p class="hint">Traverse la route et la rivière jusqu'à la case rouge. Utilise les flèches du clavier ou les boutons.</p>
+    </main>
+
+    <script src="site.js"></script>
     <script src="app-frogger.js"></script>
 </body>
 </html>

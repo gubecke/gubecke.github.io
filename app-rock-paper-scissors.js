@@ -1,71 +1,39 @@
-const computerChoiceDisplay = document.getElementById('computer-choice')
-const userChoiceDisplay = document.getElementById('user-choice')
-const resultDisplay = document.getElementById('result')
-const possibleChoices = document.querySelectorAll('button')
-let userChoice
-let computerChoice
-let result
+document.addEventListener('DOMContentLoaded', () => {
+  const computerChoiceDisplay = document.getElementById('computer-choice');
+  const userChoiceDisplay = document.getElementById('user-choice');
+  const resultDisplay = document.getElementById('result');
+  // Seulement les trois boutons de jeu (pas le bouton Menu).
+  const choices = document.querySelectorAll('#rock, #paper, #scissors');
+  const labels = {
+    rock: 'Pierre',
+    paper: 'Feuille',
+    scissors: 'Ciseaux'
+  };
 
-possibleChoices.forEach(possibleChoice => possibleChoice.addEventListener('click', (e) => {
-  userChoice = e.target.id
-  userChoiceDisplay.innerHTML = userChoice
-  generateComputerChoice()
-  getResult()
-}))
+  function generateComputerChoice() {
+    const options = ['rock', 'paper', 'scissors'];
+    return options[Math.floor(Math.random() * options.length)];
+  }
 
-function generateComputerChoice() {
-  const randomNumber = Math.floor(Math.random() * 3) + 1 // or you can use possibleChoices.length
-  
-  if (randomNumber === 1) {
-    computerChoice = 'rock'
-  }
-  if (randomNumber === 2) {
-    computerChoice = 'scissors'
-  }
-  if (randomNumber === 3) {
-    computerChoice = 'paper'
-  }
-  computerChoiceDisplay.innerHTML = computerChoice
-}
+  function getResult(userChoice, computerChoice) {
+    if (userChoice === computerChoice) return 'Égalité !';
 
-function getResult() {
-  if (computerChoice === userChoice) {
-    result = 'its a draw!'
-  }
-  if (computerChoice === 'rock' && userChoice === "paper") {
-    result = 'you win!'
-  }
-  if (computerChoice === 'rock' && userChoice === "scissors") {
-    result = 'you lose!'
-  }
-  if (computerChoice === 'paper' && userChoice === "scissors") {
-    result = 'you win!'
-  }
-  if (computerChoice === 'paper' && userChoice === "rock") {
-    result = 'you lose!'
-  }
-  if (computerChoice === 'scissors' && userChoice === "rock") {
-    result = 'you win!'
-  }
-  if (computerChoice === 'scissors' && userChoice === "paper") {
-    result = 'you lose!'
-  }
-  resultDisplay.innerHTML = result
-}
+    const userWins =
+      (userChoice === 'rock' && computerChoice === 'scissors') ||
+      (userChoice === 'paper' && computerChoice === 'rock') ||
+      (userChoice === 'scissors' && computerChoice === 'paper');
 
-const menuToggle = document.getElementById('menu-toggle');
-const sideMenu = document.getElementById('side-menu');
+    return userWins ? 'Vous gagnez !' : 'Vous perdez…';
+  }
 
-menuToggle.addEventListener('click', () => {
-  sideMenu.classList.toggle('open')
-})
+  choices.forEach(button => {
+    button.addEventListener('click', () => {
+      const userChoice = button.id;
+      const computerChoice = generateComputerChoice();
 
-const allButtons = document.querySelectorAll('button');
-
-allButtons.forEach(button => {
-  button.addEventListener('click', () => {
-    button.classList.remove('clicked'); // reset si déjà cliqué
-    void button.offsetWidth; // force le reflow pour relancer l'animation
-    button.classList.add('clicked');
+      userChoiceDisplay.textContent = labels[userChoice];
+      computerChoiceDisplay.textContent = labels[computerChoice];
+      resultDisplay.textContent = getResult(userChoice, computerChoice);
+    });
   });
 });

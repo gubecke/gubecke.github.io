@@ -1,51 +1,67 @@
-<!doctype html>
-
-<html lang="en">
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
 <head>
-  <meta charset="utf-8">
-  <title>Whac-a-mole</title>
-  <link rel="stylesheet" href="styles-wack-a-mole.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wack-A-Mole</title>
+    <meta name="description" content="Tape sur les taupes le plus vite possible en 60 secondes.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="styles-wack-a-mole.css">
 </head>
-
-
 <body>
-  <!-- Bouton pour ouvrir/fermer le menu -->
-  <button id="menu-toggle">☰ Menu</button>
+    <button id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false">☰ Menu</button>
 
-  <!-- Menu latéral -->
-  <nav id="side-menu" class="side-menu">
-    <ul>
-      <li><a href="index.html">Accueil</a></li>
-      <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
-      <li><a href="index-memory.html">Memory</a></li>
-      <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
-      <li><a href="index-break-out.html">Break-out</a></li>
-      <li><a href="index-frogger.html">Frogger</a></li>
-      <li><a href="index-connect-four.html">Connect-four</a></li>
-      <li><a href="index-space-invaders.html">Space-Invaders</a></li>
-      <li><a href="index-checkers.html">Checkers</a></li>
-      <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
-      <li><a href="index-snake.html">Snake</a></li>
-    </ul>
-  </nav>
-  <h2>Your score:</h2>
-  <h2 id="score">0</h2>
+    <nav id="side-menu" class="side-menu" aria-label="Menu des jeux">
+        <ul>
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
+            <li><a href="index-memory.html">Memory</a></li>
+            <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
+            <li><a href="index-break-out.html">Break-out</a></li>
+            <li><a href="index-frogger.html">Frogger</a></li>
+            <li><a href="index-connect-four.html">Connect-four</a></li>
+            <li><a href="index-space-invaders.html">Space-Invaders</a></li>
+            <li><a href="index-checkers.html">Checkers</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-tac-Toe</a></li>
+            <li><a href="index-snake.html">Snake</a></li>
+        </ul>
+    </nav>
 
-  <h2>Time Left:</h2>
-  <h2 id="time-left">60</h2>
+    <main>
+        <h1>Wack-A-Mole</h1>
+        <div class="hud">
+            <div class="stat">
+                <span class="stat-label">Score</span>
+                <strong id="score">0</strong>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Temps restant</span>
+                <strong id="time-left">60</strong>
+            </div>
+        </div>
 
-  <div class="grid">
-    <div class="square" id="1"></div>
-    <div class="square" id="2"></div>
-    <div class="square" id="3"></div>
-    <div class="square" id="4"></div>
-    <div class="square" id="5"></div>
-    <div class="square" id="6"></div>
-    <div class="square" id="7"></div>
-    <div class="square" id="8"></div>
-    <div class="square" id="9"></div>
-  </div>
+        <div class="mole-grid" id="mole-grid" aria-label="Grille de jeu Wack-A-Mole">
+            <button type="button" class="square no-bounce" id="1" aria-label="Case 1"></button>
+            <button type="button" class="square no-bounce" id="2" aria-label="Case 2"></button>
+            <button type="button" class="square no-bounce" id="3" aria-label="Case 3"></button>
+            <button type="button" class="square no-bounce" id="4" aria-label="Case 4"></button>
+            <button type="button" class="square no-bounce" id="5" aria-label="Case 5"></button>
+            <button type="button" class="square no-bounce" id="6" aria-label="Case 6"></button>
+            <button type="button" class="square no-bounce" id="7" aria-label="Case 7"></button>
+            <button type="button" class="square no-bounce" id="8" aria-label="Case 8"></button>
+            <button type="button" class="square no-bounce" id="9" aria-label="Case 9"></button>
+        </div>
 
-  <script src="app-wack-a-mole.js"></script>
+        <p class="game-message neutral" id="game-message" role="status" aria-live="polite">Appuie sur Démarrer pour jouer.</p>
+
+        <div class="controls">
+            <button id="start-button" type="button">Démarrer</button>
+        </div>
+        <p class="hint">Tape sur les taupes le plus vite possible. Tu as 60 secondes.</p>
+    </main>
+
+    <script src="site.js"></script>
+    <script src="app-wack-a-mole.js"></script>
 </body>
 </html>

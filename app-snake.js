@@ -1,25 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // === MENU TOGGLE ===
-  const menuToggle = document.getElementById('menu-toggle');
-  const sideMenu = document.getElementById('side-menu');
-
-  if (menuToggle && sideMenu) {
-    menuToggle.addEventListener('click', () => {
-      sideMenu.classList.toggle('open');
-    });
-  }
-
-  // === ANIMATION DES BOUTONS ===
-  const allButtons = document.querySelectorAll('button');
-
-  allButtons.forEach(button => {
-    button.addEventListener('click', () => {
-      button.classList.remove('clicked'); // reset si déjà cliqué
-      void button.offsetWidth; // force le reflow pour relancer l'animation
-      button.classList.add('clicked');
-    });
-  });
-
   // === JEU SNAKE ===
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');

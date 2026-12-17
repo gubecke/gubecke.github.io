@@ -1,206 +1,51 @@
-#board{
-    width: 330px;
-    height: 330px;
-    display: flex;
-    flex-wrap: wrap;
+/* === JEU TIC-TAC-TOE === */
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: min(330px, 92vw);
+  aspect-ratio: 1;
+  margin-top: 6px;
 }
 
-.cell{
-    width: 100px;
-    height: 100px;
-    border: #333 5px solid;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 30px;
-    font-weight: 700;
-    font-size: 5em;
-    line-height: 100px;
-}
-
-.cell.x {
-  color: blue;
-}
-
-.cell.o {
-  color: red;
-}
-/* Style général */
-body {
-  font-family: 'Arial', sans-serif;
-  background-color: #f4f4f4;
-  margin: 0;
-  padding: 0;
+.cell {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100vh;
-  color: #333;
-}
-
-header {
-  background-color: #333;
   width: 100%;
-  padding: 10px 0;
-  text-align: center;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1000;
-}
-
-nav ul {
-  list-style-type: none;
+  height: 100%;
   margin: 0;
   padding: 0;
-}
-
-nav ul li {
-  display: inline;
-  margin: 0 15px;
-}
-
-nav ul li a {
-  color: white;
-  text-decoration: none;
-  font-size: 18px;
-  padding: 5px 10px;
-}
-
-nav ul li a:hover {
-  background-color: #575757;
-  border-radius: 5px;
-}
-
-h2 {
-  font-size: 24px;
-  margin: 10px 0;
-}
-
-h2, button {
-  text-align: center;
-  margin: 20px;
-  display: inline-block;
-  padding: 10px 20px;
-}
-
-body {
-  background-color: #f2f2f2;
-}
-
-button {
-  background-color: #4CAF50; /* Vert */
-  border: none;
-  color: white;
-  padding: 12px 20px;
-  margin: 10px;
-  text-align: center;
-  font-size: 16px;
-  border-radius: 6px;
+  background-color: #fff;
+  border: 4px solid #333;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: clamp(2.6rem, 14vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #333;
   cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-button:hover {
-  background-color: #45a049;
-}
-
-button:active {
-  transform: scale(0.98);
-  background-color: #3e8e41;
-}
-
-/* Animation bouton au clic */
-@keyframes buttonBounce {
-  0% { transform: scale(1); }
-  30% { transform: scale(0.9); }
-  50% { transform: scale(1.05); }
-  70% { transform: scale(0.95); }
-  100% { transform: scale(1); }
-}
-
-button.clicked {
-  animation: buttonBounce 0.3s ease;
-}
-
-/* === AJOUTS MENU === */
-
-/* Bouton menu */
-#menu-toggle {
-  position: fixed;
-  top: 15px;
-  left: 15px;
-  background-color: #333;
-  color: white;
-  border: none;
-  padding: 12px 18px;
-  font-size: 18px;
-  border-radius: 6px;
-  cursor: pointer;
-  z-index: 1100;
-  transition: background-color 0.3s ease;
-}
-
-#menu-toggle:hover {
-  background-color: #555;
-}
-
-/* Menu latéral */
-.side-menu {
-  position: fixed;
-  top: 0;
-  left: -250px; /* caché à gauche */
-  width: 250px;
-  height: 100vh;
-  background-color: #222;
-  color: white;
-  padding-top: 60px;
-  box-shadow: 2px 0 5px rgba(0,0,0,0.5);
-  transition: left 0.3s ease;
-  z-index: 1050;
-}
-
-.side-menu.open {
-  left: 0; /* visible */
-}
-
-.side-menu ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.side-menu ul li {
-  margin: 15px 0;
-}
-
-.side-menu ul li a {
-  color: white;
-  text-decoration: none;
-  font-size: 18px;
-  padding: 10px 20px;
-  display: block;
   transition: background-color 0.2s ease;
 }
 
-.side-menu ul li a:hover {
-  background-color: #444;
+.cell:hover {
+  background-color: #f1f5f9;
 }
 
-/* Style du score */
-.results {
-  font-size: 40px;
-  color: #333;
-  margin-top: 15px;
-  font-weight: bold;
+.cell:active {
+  transform: none;
+  background-color: #e2e8f0;
 }
 
-/* Style affichage vitesse */
-.speed-display {
-  font-size: 18px;
-  margin: 10px 20px;
-  font-weight: 600;
-  color: #555;
+.cell.x {
+  color: #1565c0;
+}
+
+.cell.o {
+  color: #c62828;
+}
+
+.cell.win {
+  background-color: #fef9c3;
 }
