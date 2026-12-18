@@ -27,6 +27,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let finalSeconds = 0;
   let timerId = null;
   let flagMode = false;
+  let dailyMode = null; // date du défi du jour, ou null
+  let dailyLocked = false;
 
   function setMessage(text, type) {
     messageDisplay.textContent = text;
@@ -43,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     timerDisplay.textContent = String(seconds);
   }
 
+
   function stopTimer() {
     if (timerId !== null) {
       clearInterval(timerId);
@@ -50,10 +53,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function startTimer() {
+  function startTimer(startFrom) {
     stopTimer();
-    seconds = 0;
-    timerDisplay.textContent = '0';
+    seconds = typeof startFrom === 'number' ? startFrom : 0;
+    timerDisplay.textContent = String(seconds);
     timerId = setInterval(() => {
       seconds++;
       timerDisplay.textContent = String(seconds);
@@ -118,6 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function placeMines(safeRow, safeCol) {
+    const random = dailyMode && window.Site ? Site.createRandom('minesweeper-' + dailyMode) : Math.random;
     const positions = [];
 
     for (let row = 0; row < level.rows; row++) {
@@ -130,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Mélange aléatoire (Fisher-Yates)
     for (let i = positions.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(random() * (i + 1));
       [positions[i], positions[j]] = [positions[j], positions[i]];
     }
 
@@ -153,23 +157,12 @@ document.addEventListener('DOMContentLoaded', () => {
     minesPlaced = true;
   }
 
-  function newGame() {
-    stopTimer();
-    setFlagMode(false);
-    level = LEVELS[difficultySelect.value] || LEVELS.easy;
-    grid = [];
-    cells = [];
-    minesPlaced = false;
-    flagsUsed = 0;
-    revealedCount = 0;
-    seconds = 0;
-    finalSeconds = 0;
-    state = 'idle';
-
-    shareButton.classList.add('hidden');
+  function buildBoard() {
     boardElement.innerHTML = '';
     boardElement.style.gridTemplateColumns = 'repeat(' + level.cols + ', 1fr)';
     boardElement.style.gridTemplateRows = 'repeat(' + level.rows + ', 1fr)';
+    grid = [];
+    cells = [];
 
     for (let row = 0; row < level.rows; row++) {
       grid[row] = [];
@@ -197,14 +190,125 @@ document.addEventListener('DOMContentLoaded', () => {
         boardElement.appendChild(button);
       }
     }
+  }
 
+  function persistSave() {
+    if (dailyMode || !window.Site) return;
+    if (state === 'won' || state === 'lost' || state === 'done') return;
+    if (!minesPlaced && flagsUsed === 0) return;
+    Site.saveGame('minesweeper', {
+      level: difficultySelect.value,
+      mines: grid.map(row => row.map(cell => (cell.mine ? 1 : 0))),
+      revealed: grid.map(row => row.map(cell => (cell.revealed ? 1 : 0))),
+      flagged: grid.map(row => row.map(cell => (cell.flagged ? 1 : 0))),
+      minesPlaced: minesPlaced,
+      flagsUsed: flagsUsed,
+      revealedCount: revealedCount,
+      seconds: seconds,
+      state: state
+    });
+  }
+
+  function restoreGame(saved) {
+    if (!saved || !saved.level || !LEVELS[saved.level]) return false;
+    if (saved.state !== 'idle' && saved.state !== 'playing') return false;
+    const levelDef = LEVELS[saved.level];
+    const isGrid = (value) => Array.isArray(value) && value.length === levelDef.rows &&
+      value.every(row => Array.isArray(row) && row.length === levelDef.cols && row.every(n => n === 0 || n === 1));
+    if (!isGrid(saved.mines) || !isGrid(saved.revealed) || !isGrid(saved.flagged)) return false;
+    if (typeof saved.seconds !== 'number' || saved.seconds < 0) return false;
+
+    stopTimer();
+    setFlagMode(false);
+    difficultySelect.value = saved.level;
+    level = levelDef;
+    buildBoard();
+
+    grid.forEach(row => row.forEach(cell => {
+      cell.mine = saved.mines[cell.row][cell.col] === 1;
+      cell.revealed = saved.revealed[cell.row][cell.col] === 1;
+      cell.flagged = saved.flagged[cell.row][cell.col] === 1;
+    }));
+    grid.forEach(row => row.forEach(cell => {
+      if (cell.mine) return;
+      let count = 0;
+      forEachNeighbor(cell.row, cell.col, (nr, nc) => {
+        if (grid[nr][nc].mine) count++;
+      });
+      cell.adjacent = count;
+    }));
+
+    minesPlaced = !!saved.minesPlaced;
+    flagsUsed = typeof saved.flagsUsed === 'number' ? saved.flagsUsed : 0;
+    revealedCount = typeof saved.revealedCount === 'number' ? saved.revealedCount : 0;
+    seconds = Math.floor(saved.seconds);
+    finalSeconds = 0;
+    state = saved.state;
+
+    grid.forEach(row => row.forEach(cell => renderCell(cell)));
     updateCounters();
     updateBestDisplay();
+    timerDisplay.textContent = String(seconds);
+    shareButton.classList.add('hidden');
+    setMessage('Partie précédente reprise. Clique sur « Nouvelle partie » pour recommencer.', 'neutral');
+    if (state === 'playing') startTimer(seconds);
+    return true;
+  }
+
+  function newGame(options) {
+    const fresh = !!(options && options.fresh);
+    stopTimer();
+    setFlagMode(false);
+    dailyLocked = false;
+    const levelKey = dailyMode ? 'medium' : (difficultySelect.value || 'easy');
+    level = LEVELS[levelKey] || LEVELS.easy;
+    grid = [];
+    cells = [];
+    minesPlaced = false;
+    flagsUsed = 0;
+    revealedCount = 0;
+    seconds = 0;
+    finalSeconds = 0;
+    state = 'idle';
+
+    shareButton.classList.add('hidden');
+    buildBoard();
+    updateCounters();
+    updateBestDisplay();
+
+    if (dailyMode && window.Site) {
+      difficultySelect.value = 'medium';
+      difficultySelect.disabled = true;
+      // Plateau identique pour tout le monde : mines placées avec la graine du jour.
+      placeMines(5, 5);
+      const existing = Site.getDailyResult(dailyMode, 'minesweeper');
+      if (existing) {
+        dailyLocked = true;
+        state = 'done';
+        if (existing.won) {
+          finalSeconds = existing.score || 0;
+          setMessage('Défi du jour réussi en ' + finalSeconds + ' secondes ! Reviens demain pour une nouvelle grille.', '');
+          shareButton.classList.remove('hidden');
+        } else {
+          setMessage('Défi du jour terminé (perdu). Reviens demain pour une nouvelle grille !', 'error');
+        }
+      } else {
+        setMessage('Défi du jour : clique sur une case pour commencer. Attention aux mines !', 'neutral');
+      }
+      return;
+    }
+
+    if (!fresh && window.Site) {
+      const saved = Site.getSave('minesweeper');
+      if (saved && restoreGame(saved)) return;
+    }
+    if (window.Site) Site.clearSave('minesweeper');
     setMessage('Clique sur une case pour commencer.', 'neutral');
   }
 
   function toggleFlag(cell) {
-    if (state === 'won' || state === 'lost') return;
+    if (dailyLocked) return;
+    if (state === 'won' || state === 'lost' || state === 'done') return;
     if (cell.revealed) return;
     if (!cell.flagged && flagsUsed >= level.mines) return;
 
@@ -213,10 +317,12 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCell(cell);
     updateCounters();
     Site.sound.play('flag');
+    persistSave();
   }
 
   function handleCellClick(cell) {
-    if (state === 'won' || state === 'lost') return;
+    if (dailyLocked) return;
+    if (state === 'won' || state === 'lost' || state === 'done') return;
 
     if (flagMode) {
       toggleFlag(cell);
@@ -227,11 +333,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function revealCell(cell) {
-    if (state === 'won' || state === 'lost') return;
+    if (dailyLocked) return;
+    if (state === 'won' || state === 'lost' || state === 'done') return;
     if (cell.revealed || cell.flagged) return;
 
     if (!minesPlaced) {
       placeMines(cell.row, cell.col);
+      state = 'playing';
+      setMessage('Attention aux mines !', 'neutral');
+      startTimer();
+    } else if (state === 'idle') {
       state = 'playing';
       setMessage('Attention aux mines !', 'neutral');
       startTimer();
@@ -269,6 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (anyRevealed) Site.sound.play('flip');
     checkWin();
+    persistSave();
   }
 
   function checkWin() {
@@ -277,6 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     stopTimer();
     state = 'won';
+    if (window.Site) Site.clearSave('minesweeper');
     finalSeconds = seconds;
 
     // Toutes les mines restantes sont marquées d'un drapeau.
@@ -294,13 +407,21 @@ document.addEventListener('DOMContentLoaded', () => {
     Site.unlockAchievement('minesweeper-win');
     Site.sound.play('win');
     updateBestDisplay();
-    setMessage('Gagné en ' + finalSeconds + ' secondes !', '');
+    if (dailyMode) {
+      dailyLocked = true;
+      const saved = Site.saveDailyResult(dailyMode, 'minesweeper', true, finalSeconds);
+      const current = saved.streak ? saved.streak.current : 0;
+      setMessage('Défi du jour réussi en ' + finalSeconds + ' secondes ! Série : ' + current + ' jour' + (current > 1 ? 's' : '') + '.', '');
+    } else {
+      setMessage('Gagné en ' + finalSeconds + ' secondes !', '');
+    }
     shareButton.classList.remove('hidden');
   }
 
   function loseGame(explodedCell) {
     stopTimer();
     state = 'lost';
+    if (window.Site) Site.clearSave('minesweeper');
 
     grid.forEach(row => row.forEach(cell => {
       if (cell.mine && !cell.flagged) {
@@ -314,20 +435,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
     Site.recordPlay('minesweeper');
     Site.sound.play('boom');
-    setMessage('Perdu ! Tu as touché une mine.', 'error');
+    if (dailyMode) {
+      dailyLocked = true;
+      Site.saveDailyResult(dailyMode, 'minesweeper', false, seconds);
+      setMessage('Perdu ! Tu as touché une mine. Défi du jour perdu : reviens demain !', 'error');
+    } else {
+      setMessage('Perdu ! Tu as touché une mine.', 'error');
+    }
   }
+
+  // Garde le temps à jour si la page est quittée entre deux actions.
+  window.addEventListener('pagehide', persistSave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) persistSave();
+  });
 
   // === BOUTONS ===
   flagToggle.addEventListener('click', () => setFlagMode(!flagMode));
 
-  restartButton.addEventListener('click', newGame);
+  restartButton.addEventListener('click', () => {
+    if (dailyMode) {
+      window.location.href = 'index-daily.html';
+      return;
+    }
+    newGame({ fresh: true });
+  });
 
-  difficultySelect.addEventListener('change', newGame);
+  difficultySelect.addEventListener('change', () => {
+    if (dailyMode) return;
+    newGame({ fresh: true });
+  });
 
   shareButton.addEventListener('click', () => {
     Site.shareScore('Démineur', "J'ai gagné au Démineur en " + finalSeconds + ' secondes sur Guillaume Becker Games !');
   });
 
   // === INITIALISATION ===
+  if (window.Site) {
+    dailyMode = Site.setupDailyBanner('minesweeper');
+    if (dailyMode) restartButton.textContent = 'Retour au défi du jour';
+  }
   newGame();
 });

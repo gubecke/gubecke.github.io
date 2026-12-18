@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let winAnnounced = false;
   let newTile = null; // position de la tuile qui vient d'apparaître
   let mergedTiles = []; // positions des tuiles fusionnées à ce tour
+  let dailyMode = null; // date du défi du jour, ou null
+  let dailyLocked = false;
+  let dailyWon = false;
+  let random = Math.random;
 
   function loadBestScore() {
     const record = window.Site ? Site.getRecord('2048') : null;
@@ -66,8 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (empty.length === 0) return;
 
-    const spot = empty[Math.floor(Math.random() * empty.length)];
-    grid[spot.row][spot.col] = Math.random() < 0.9 ? 2 : 4;
+    const spot = empty[Math.floor(random() * empty.length)];
+    grid[spot.row][spot.col] = random() < 0.9 ? 2 : 4;
     newTile = spot;
   }
 
@@ -164,16 +168,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function endGame() {
     gameOver = true;
+    if (window.Site) Site.clearSave('2048');
     saveBestIfNeeded();
     if (window.Site) Site.recordPlay('2048');
     updateScoreDisplay();
-    setMessage('Game Over ! Score : ' + score, 'error');
+    if (dailyMode) {
+      dailyLocked = true;
+      if (dailyWon) {
+        setMessage('Game Over ! Score : ' + score + ' — Défi du jour réussi !', '');
+      } else {
+        if (window.Site) Site.saveDailyResult(dailyMode, '2048', false, score);
+        setMessage('Game Over ! Score : ' + score + ' — Défi du jour perdu. Reviens demain !', 'error');
+      }
+    } else {
+      setMessage('Game Over ! Score : ' + score, 'error');
+    }
     shareButton.classList.remove('hidden');
     if (window.Site) Site.sound.play('lose');
   }
 
   function move(direction) {
-    if (gameOver) return;
+    if (gameOver || dailyLocked) return;
 
     let moved = false;
     let gained = 0;
@@ -209,28 +224,78 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!winAnnounced && hasTileAtLeast(2048)) {
       winAnnounced = true;
+      let winText = 'Bravo ! Tu as atteint 2048 ! Continue pour battre ton score.';
       if (window.Site) {
         Site.unlockAchievement('2048-tile');
         Site.sound.play('win');
         Site.celebrate();
+        if (dailyMode && !dailyWon) {
+          dailyWon = true;
+          const saved = Site.saveDailyResult(dailyMode, '2048', true, score);
+          const current = saved.streak ? saved.streak.current : 0;
+          winText = 'Bravo ! Défi du jour réussi avec ' + score + ' points ! Série : ' + current + ' jour' + (current > 1 ? 's' : '') + '. Continue pour battre ton score.';
+          Site.showToast('📅 Défi du jour réussi ! Série : ' + current + ' jour' + (current > 1 ? 's' : ''));
+        }
       }
-      setMessage('Bravo ! Tu as atteint 2048 ! Continue pour battre ton score.', '');
+      setMessage(winText, '');
     }
 
     render();
 
     if (!canMove()) {
       endGame();
+    } else if (!dailyMode && window.Site) {
+      Site.saveGame('2048', { grid: grid, score: score, winAnnounced: winAnnounced });
     }
   }
 
-  function newGame() {
+  // Reprend la partie sauvegardée, si elle est valide.
+  function restoreGame(saved) {
+    if (!saved || !Array.isArray(saved.grid) || saved.grid.length !== size) return false;
+    for (const row of saved.grid) {
+      if (!Array.isArray(row) || row.length !== size) return false;
+      for (const value of row) {
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) return false;
+        if (value !== 0 && (value & (value - 1)) !== 0) return false; // puissance de 2
+      }
+    }
+    grid = saved.grid.map(row => row.slice());
+    if (!canMove()) return false;
+
+    score = typeof saved.score === 'number' && saved.score >= 0 ? saved.score : 0;
+    winAnnounced = !!saved.winAnnounced;
+    gameOver = false;
+    dailyLocked = false;
+    dailyWon = false;
+    newTile = null;
+    mergedTiles = [];
+    random = Math.random;
+
+    loadBestScore();
+    updateScoreDisplay();
+    shareButton.classList.add('hidden');
+    setMessage('Partie précédente reprise. Clique sur « Nouvelle partie » pour recommencer.', 'neutral');
+    render();
+    return true;
+  }
+
+  function newGame(options) {
+    const fresh = !!(options && options.fresh);
+    if (!dailyMode && !fresh && window.Site) {
+      const saved = Site.getSave('2048');
+      if (saved && restoreGame(saved)) return;
+    }
+    if (window.Site) Site.clearSave('2048');
+
     grid = Array.from({ length: size }, () => Array(size).fill(0));
     score = 0;
     gameOver = false;
     winAnnounced = false;
     newTile = null;
     mergedTiles = [];
+    dailyLocked = false;
+    dailyWon = false;
+    random = dailyMode && window.Site ? Site.createRandom('2048-' + dailyMode) : Math.random;
 
     loadBestScore();
     addRandomTile();
@@ -239,6 +304,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     shareButton.classList.add('hidden');
     setMessage('Fusionne les tuiles pour atteindre 2048 !', 'neutral');
+
+    if (dailyMode && window.Site) {
+      const existing = Site.getDailyResult(dailyMode, '2048');
+      if (existing) {
+        dailyLocked = true;
+        if (existing.won) {
+          dailyWon = true;
+          setMessage('Défi du jour réussi avec ' + (existing.score || 0) + ' points ! Reviens demain pour une nouvelle grille.', '');
+          shareButton.classList.remove('hidden');
+        } else {
+          setMessage('Défi du jour terminé (perdu). Reviens demain pour une nouvelle grille !', 'error');
+        }
+      } else {
+        setMessage('Défi du jour : fusionne les tuiles et atteins 2048 ! Bonne chance !', 'neutral');
+      }
+    }
 
     if (window.Site) Site.sound.play('click');
     render();
@@ -298,7 +379,13 @@ document.addEventListener('DOMContentLoaded', () => {
     button.addEventListener('click', () => move(button.dataset.dir));
   });
 
-  newGameButton.addEventListener('click', newGame);
+  newGameButton.addEventListener('click', () => {
+    if (dailyMode) {
+      window.location.href = 'index-daily.html';
+      return;
+    }
+    newGame({ fresh: true });
+  });
 
   shareButton.addEventListener('click', () => {
     if (!window.Site) return;
@@ -306,6 +393,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // === INITIALISATION ===
+  if (window.Site) {
+    dailyMode = Site.setupDailyBanner('2048');
+    if (dailyMode) newGameButton.textContent = 'Retour au défi du jour';
+  }
   buildBoard();
   newGame();
 });

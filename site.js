@@ -16,8 +16,12 @@
     { id: 'snake', href: 'index-snake.html', title: 'Snake', categories: ['arcade'] },
     { id: '2048', href: 'index-2048.html', title: '2048', categories: ['reflexion'] },
     { id: 'minesweeper', href: 'index-minesweeper.html', title: 'Démineur', categories: ['reflexion'] },
-    { id: 'pong', href: 'index-pong.html', title: 'Pong', categories: ['arcade', 'deux-joueurs'] }
+    { id: 'pong', href: 'index-pong.html', title: 'Pong', categories: ['arcade', 'deux-joueurs'] },
+    { id: 'sudoku', href: 'index-sudoku.html', title: 'Sudoku', categories: ['reflexion'] }
   ];
+
+  // Jeux du défi du jour (même partie pour tout le monde chaque jour).
+  const DAILY_GAMES = ['2048', 'minesweeper', 'sudoku'];
 
   // === LISTE DES SUCCÈS ===
   const ACHIEVEMENTS = [
@@ -44,7 +48,14 @@
     { id: '2048-tile', title: 'Case 2048', description: 'Atteindre la case 2048.' },
     { id: 'minesweeper-win', title: 'Démineur', description: 'Gagner une partie de Démineur.' },
     { id: 'pong-win', title: 'Roi de la raquette', description: "Battre l'ordinateur au Pong." },
-    { id: 'explorer', title: 'Explorateur', description: 'Jouer à au moins 5 jeux différents.' }
+    { id: 'explorer', title: 'Explorateur', description: 'Jouer à au moins 5 jeux différents.' },
+    { id: 'daily-first', title: 'Défi relevé', description: 'Réussir un défi du jour.' },
+    { id: 'daily-3', title: 'Trois jours de suite', description: 'Réussir le défi du jour 3 jours de suite.' },
+    { id: 'daily-7', title: 'Une semaine de défis', description: 'Réussir le défi du jour 7 jours de suite.' },
+    { id: 'daily-all', title: 'Sans faute', description: 'Réussir les 3 jeux du défi du jour le même jour.' },
+    { id: 'sudoku-win', title: 'Première grille', description: 'Terminer une grille de Sudoku.' },
+    { id: 'sudoku-hard', title: 'As du Sudoku', description: 'Terminer une grille de Sudoku en mode Difficile ou Expert.' },
+    { id: 'sudoku-expert', title: 'Maître du Sudoku', description: 'Terminer une grille de Sudoku en mode Expert.' }
   ];
 
   // === STOCKAGE LOCAL (records, succès, préférences) ===
@@ -145,13 +156,13 @@
     return true;
   }
 
-  // Efface records et succès (garde les préférences sons et thème).
+  // Efface records, succès, défi du jour et parties sauvegardées (garde les préférences sons et thème).
   function resetAll() {
     try {
       const keys = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && (key.indexOf('gbg:record:') === 0 || key === 'gbg:achievements')) {
+        if (key && (key.indexOf('gbg:record:') === 0 || key.indexOf('gbg:save:') === 0 || key === 'gbg:achievements' || key === 'gbg:daily')) {
           keys.push(key);
         }
       }
@@ -159,6 +170,214 @@
     } catch (error) {
       // Rien à effacer si le stockage est bloqué.
     }
+  }
+
+  // === DÉFI DU JOUR ===
+  function pad2(number) {
+    return String(number).padStart(2, '0');
+  }
+
+  function todayKey(date) {
+    const current = date || new Date();
+    return current.getFullYear() + '-' + pad2(current.getMonth() + 1) + '-' + pad2(current.getDate());
+  }
+
+  function dateFromKey(key) {
+    const parts = String(key).split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2], 12);
+  }
+
+  function formatDateKey(key) {
+    try {
+      return dateFromKey(key).toLocaleDateString('fr-FR', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+    } catch (error) {
+      return key;
+    }
+  }
+
+  function shiftDateKey(key, days) {
+    const date = dateFromKey(key);
+    date.setDate(date.getDate() + days);
+    return todayKey(date);
+  }
+
+  function getDailyData() {
+    const data = readStorage('gbg:daily', null);
+    if (!data || typeof data !== 'object' || !data.results || typeof data.results !== 'object') {
+      return { results: {} };
+    }
+    return data;
+  }
+
+  function getDailyResult(dateKey, gameId) {
+    const day = getDailyData().results[dateKey];
+    if (!day || typeof day !== 'object') return null;
+    const result = day[gameId];
+    return result && typeof result === 'object' ? result : null;
+  }
+
+  function isDailyDayWon(dateKey) {
+    const day = getDailyData().results[dateKey];
+    if (!day || typeof day !== 'object') return false;
+    return DAILY_GAMES.some(gameId => day[gameId] && day[gameId].won === true);
+  }
+
+  function isDailyDayPlayed(dateKey) {
+    const day = getDailyData().results[dateKey];
+    if (!day || typeof day !== 'object') return false;
+    return DAILY_GAMES.some(gameId => day[gameId]);
+  }
+
+  // Série : jours consécutifs avec au moins un jeu du défi réussi.
+  // La série reste active tant que le défi d'aujourd'hui n'est pas encore joué.
+  function getDailyStreak() {
+    const data = getDailyData();
+    const today = todayKey();
+    let current = 0;
+    let cursor = isDailyDayWon(today) ? today : shiftDateKey(today, -1);
+    while (isDailyDayWon(cursor)) {
+      current++;
+      cursor = shiftDateKey(cursor, -1);
+    }
+
+    const days = Object.keys(data.results).filter(isDailyDayWon).sort();
+    let best = 0;
+    let run = 0;
+    let previous = null;
+    days.forEach(day => {
+      run = previous !== null && shiftDateKey(previous, 1) === day ? run + 1 : 1;
+      if (run > best) best = run;
+      previous = day;
+    });
+    if (typeof data.bestStreak === 'number' && data.bestStreak > best) best = data.bestStreak;
+    if (current > best) best = current;
+    return { current: current, best: best };
+  }
+
+  function saveDailyResult(dateKey, gameId, won, score) {
+    const data = getDailyData();
+    if (!data.results[dateKey] || typeof data.results[dateKey] !== 'object') {
+      data.results[dateKey] = {};
+    }
+    const previous = data.results[dateKey][gameId];
+    // Un seul essai par jeu et par jour : le premier résultat est gardé.
+    if (previous) {
+      return { result: previous, alreadyPlayed: true, streak: getDailyStreak() };
+    }
+
+    const result = {
+      won: !!won,
+      score: typeof score === 'number' && Number.isFinite(score) ? score : null,
+      at: Date.now()
+    };
+    data.results[dateKey][gameId] = result;
+
+    // On garde les 60 derniers jours.
+    const keys = Object.keys(data.results).sort();
+    while (keys.length > 60) {
+      delete data.results[keys.shift()];
+    }
+
+    writeStorage('gbg:daily', data);
+    let streak = getDailyStreak();
+    if (streak.current > (data.bestStreak || 0)) {
+      data.bestStreak = streak.current;
+      writeStorage('gbg:daily', data);
+      streak = getDailyStreak();
+    }
+
+    if (won) {
+      unlockAchievement('daily-first');
+      if (streak.current >= 3) unlockAchievement('daily-3');
+      if (streak.current >= 7) unlockAchievement('daily-7');
+      const day = data.results[dateKey];
+      if (DAILY_GAMES.every(id => day[id] && day[id].won === true)) {
+        unlockAchievement('daily-all');
+      }
+    }
+
+    return { result: result, alreadyPlayed: false, streak: streak };
+  }
+
+  function getDailyGameInfo(gameId) {
+    return GAMES.find(game => game.id === gameId) || null;
+  }
+
+  // Affiche le bandeau du défi du jour dans un jeu. Renvoie la date du défi, ou null.
+  function setupDailyBanner() {
+    let requested = null;
+    try {
+      requested = new URLSearchParams(window.location.search).get('daily');
+    } catch (error) {
+      return null;
+    }
+    if (!requested || requested !== todayKey()) return null;
+
+    const banner = document.getElementById('daily-banner');
+    if (banner) {
+      banner.classList.remove('hidden');
+      banner.innerHTML = '';
+      const text = document.createElement('span');
+      text.textContent = '📅 Défi du jour — ' + formatDateKey(requested);
+      const link = document.createElement('a');
+      link.href = 'index-daily.html';
+      link.textContent = 'Voir le défi';
+      const note = document.createElement('span');
+      note.className = 'daily-banner-note';
+      note.textContent = 'Un seul essai par jour. La partie est la même pour tout le monde.';
+      banner.appendChild(text);
+      banner.appendChild(link);
+      banner.appendChild(note);
+    }
+    return requested;
+  }
+
+  // === NOMBRE ALÉATOIRE REPRODUCTIBLE (même graine = même partie) ===
+  function hashString(text) {
+    let hash = 2166136261 >>> 0;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  }
+
+  function createRandom(seed) {
+    let state = hashString(String(seed));
+    return function () {
+      state = (state + 0x6D2B79F5) | 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // === REPRENDRE UNE PARTIE ===
+  function getSave(gameId) {
+    const save = readStorage('gbg:save:' + gameId, null);
+    if (!save || typeof save !== 'object' || !save.state) return null;
+    return save.state;
+  }
+
+  function saveGame(gameId, state) {
+    writeStorage('gbg:save:' + gameId, { v: 1, updatedAt: Date.now(), state: state });
+  }
+
+  function clearSave(gameId) {
+    try {
+      localStorage.removeItem('gbg:save:' + gameId);
+    } catch (error) {
+      // Rien à effacer si le stockage est bloqué.
+    }
+  }
+
+  function formatDuration(totalSeconds) {
+    const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+    const minutes = Math.floor(safe / 60);
+    const seconds = safe % 60;
+    return minutes + ':' + pad2(seconds);
   }
 
   // === MESSAGES À L'ÉCRAN ===
@@ -347,7 +566,7 @@
     if (!sideMenu) return;
 
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-    const items = [{ href: 'index.html', label: 'Accueil' }]
+    const items = [{ href: 'index.html', label: 'Accueil' }, { href: 'index-daily.html', label: 'Défi du jour' }]
       .concat(GAMES.map(game => ({ href: game.href, label: game.title })))
       .concat([
         { href: 'index-records.html', label: 'Mes records' },
@@ -500,6 +719,22 @@
     hasAchievement: hasAchievement,
     getUnlockedAchievements: getUnlockedAchievements,
     resetAll: resetAll,
+    DAILY_GAMES: DAILY_GAMES,
+    todayKey: todayKey,
+    shiftDateKey: shiftDateKey,
+    formatDateKey: formatDateKey,
+    getDailyResult: getDailyResult,
+    saveDailyResult: saveDailyResult,
+    getDailyStreak: getDailyStreak,
+    isDailyDayWon: isDailyDayWon,
+    isDailyDayPlayed: isDailyDayPlayed,
+    getDailyGameInfo: getDailyGameInfo,
+    setupDailyBanner: setupDailyBanner,
+    createRandom: createRandom,
+    getSave: getSave,
+    saveGame: saveGame,
+    clearSave: clearSave,
+    formatDuration: formatDuration,
     showToast: showToast,
     shareScore: shareScore,
     celebrate: celebrate,

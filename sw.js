@@ -1,5 +1,5 @@
 // === SERVICE WORKER : permet de jouer hors ligne ===
-const CACHE_NAME = 'gbg-cache-v2';
+const CACHE_NAME = 'gbg-cache-v5';
 
 const ASSETS = [
   'index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   'index-break-out.html',
   'index-checkers.html',
   'index-connect-four.html',
+  'index-daily.html',
   'index-frogger.html',
   'index-memory.html',
   'index-minesweeper.html',
@@ -16,10 +17,12 @@ const ASSETS = [
   'index-rock-paper-scissors.html',
   'index-snake.html',
   'index-space-invaders.html',
+  'index-sudoku.html',
   'index-tic-tac-toe.html',
   'index-wack-a-mole.html',
   'site.css',
   'styles.css',
+  'styles-daily.css',
   'style-2048.css',
   'styles-break-out.css',
   'style-checkers.css',
@@ -31,12 +34,14 @@ const ASSETS = [
   'styles-rock-paper-scissors.css',
   'style-snake.css',
   'style-space-invaders.css',
+  'style-sudoku.css',
   'styles-tic-tac-toe.css',
   'styles-wack-a-mole.css',
   'site.js',
   'app-home.js',
   'app-2048.js',
   'app-achievements.js',
+  'app-daily.js',
   'app-break-out.js',
   'AI-checkers.js',
   'board-checkers.js',
@@ -52,6 +57,7 @@ const ASSETS = [
   'app-rock-paper-scissors.js',
   'app-snake.js',
   'app-space-invaders.js',
+  'app-sudoku.js',
   'app-tic-tac-toe.js',
   'app-wack-a-mole.js',
   'favicon.svg',
@@ -107,7 +113,7 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request).then(cached => {
+      .catch(() => caches.match(event.request, { ignoreSearch: true }).then(cached => {
         if (cached) return cached;
         if (event.request.mode === 'navigate') return caches.match('index.html');
         return undefined;

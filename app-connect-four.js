@@ -375,6 +375,15 @@ document.addEventListener('DOMContentLoaded', () => {
     currentPlayer = player === HUMAN ? COMPUTER : HUMAN;
     updateTurnDisplay();
 
+    if (window.Site) {
+      Site.saveGame('connect-four', {
+        mode: modeSelect.value,
+        difficulty: difficultySelect.value,
+        cells: readGrid().flat(),
+        currentPlayer: currentPlayer
+      });
+    }
+
     if (isSolo() && currentPlayer === COMPUTER) {
       scheduleComputerMove();
     }
@@ -395,6 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gameOver = true;
     aiThinking = false;
     clearTimeout(aiTimeout);
+    if (window.Site) Site.clearSave('connect-four');
     turnInfo.classList.add('hidden');
     shareText = '';
     shareButton.classList.add('hidden');
@@ -432,7 +442,58 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function resetGame() {
+  function restoreGame(saved) {
+    if (!saved || typeof saved !== 'object') return false;
+    if (saved.mode !== 'solo' && saved.mode !== 'two') return false;
+    if (!['easy', 'normal', 'hard'].includes(saved.difficulty)) return false;
+    if (!Array.isArray(saved.cells) || saved.cells.length !== ROWS * COLS) return false;
+    if (saved.currentPlayer !== HUMAN && saved.currentPlayer !== COMPUTER) return false;
+
+    const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    let hasPiece = false;
+    for (let index = 0; index < saved.cells.length; index++) {
+      const value = saved.cells[index];
+      if (value !== 0 && value !== HUMAN && value !== COMPUTER) return false;
+      grid[Math.floor(index / COLS)][index % COLS] = value;
+      if (value !== 0) hasPiece = true;
+    }
+    if (!hasPiece) return false;
+    if (checkWinnerOn(grid) !== 0) return false;
+    if (saved.mode === 'solo' && grid[0].every(value => value !== 0)) return false; // grille pleine
+
+    modeSelect.value = saved.mode;
+    difficultySelect.value = saved.difficulty;
+    const solo = saved.mode === 'solo';
+    difficultySelect.classList.toggle('hidden', !solo);
+    difficultyLabel.classList.toggle('hidden', !solo);
+
+    squares.forEach((cell, index) => {
+      const row = Math.floor(index / COLS);
+      const col = index % COLS;
+      const value = saved.cells[index];
+      if (value === HUMAN) {
+        cell.classList.add('taken', 'player-one');
+        cell.setAttribute('aria-label', 'Colonne ' + (col + 1) + ', ligne ' + (row + 1) + ' : jeton rouge');
+      } else if (value === COMPUTER) {
+        cell.classList.add('taken', 'player-two');
+        cell.setAttribute('aria-label', 'Colonne ' + (col + 1) + ', ligne ' + (row + 1) + ' : jeton jaune');
+      }
+    });
+
+    currentPlayer = saved.currentPlayer;
+    gameOver = false;
+    aiThinking = false;
+    shareText = '';
+    shareButton.classList.add('hidden');
+    result.textContent = '';
+    turnInfo.classList.remove('hidden');
+    updateTurnDisplay();
+    if (window.Site) Site.showToast('Partie précédente reprise.');
+    if (solo && currentPlayer === COMPUTER) scheduleComputerMove();
+    return true;
+  }
+
+  function resetGame(fresh) {
     clearTimeout(aiTimeout);
     aiThinking = false;
     gameOver = false;
@@ -453,13 +514,19 @@ document.addEventListener('DOMContentLoaded', () => {
     difficultyLabel.classList.toggle('hidden', !solo);
 
     updateTurnDisplay();
+
+    if (!fresh && window.Site) {
+      const saved = Site.getSave('connect-four');
+      if (saved && restoreGame(saved)) return;
+    }
+    if (window.Site) Site.clearSave('connect-four');
   }
 
   buildGrid();
 
-  restartButton.addEventListener('click', resetGame);
-  modeSelect.addEventListener('change', resetGame);
-  difficultySelect.addEventListener('change', resetGame);
+  restartButton.addEventListener('click', () => resetGame(true));
+  modeSelect.addEventListener('change', () => resetGame(true));
+  difficultySelect.addEventListener('change', () => resetGame(true));
   shareButton.addEventListener('click', () => {
     if (shareText) Site.shareScore('Connect-four', shareText);
   });

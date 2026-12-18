@@ -1,0 +1,170 @@
+/* === PAGE DÉFI DU JOUR === */
+
+.daily-date {
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 0 0 10px;
+}
+
+.daily-date::first-letter {
+  text-transform: uppercase;
+}
+
+.daily-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 6px 0 18px;
+}
+
+.daily-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px var(--shadow);
+  border-top: 5px solid var(--border);
+}
+
+.daily-card.won {
+  border-top-color: #4CAF50;
+}
+
+.daily-card.lost {
+  border-top-color: #ef4444;
+}
+
+.daily-card h2 {
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+
+.daily-card-desc {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 0 0 10px;
+  flex-grow: 1;
+}
+
+.daily-status {
+  font-size: 15px;
+  font-weight: bold;
+  margin: 0 0 12px;
+  min-height: 22px;
+}
+
+.daily-card.won .daily-status {
+  color: #2e7d32;
+}
+
+html[data-theme="dark"] .daily-card.won .daily-status {
+  color: #4ade80;
+}
+
+.daily-card.lost .daily-status {
+  color: #c62828;
+}
+
+html[data-theme="dark"] .daily-card.lost .daily-status {
+  color: #f87171;
+}
+
+.daily-card .button-link,
+.daily-card .daily-done {
+  align-self: flex-start;
+  margin: 0;
+}
+
+.daily-done {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background-color: var(--border);
+  color: var(--muted);
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.daily-history {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin: 6px 0 4px;
+}
+
+.daily-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 52px;
+  border-radius: 8px;
+  background-color: var(--card-bg);
+  border: 2px solid var(--border);
+  box-shadow: 0 1px 4px var(--shadow);
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.daily-day strong {
+  font-size: 16px;
+  color: var(--text);
+}
+
+.daily-day.won {
+  border-color: #4CAF50;
+  background-color: rgba(76, 175, 80, 0.14);
+}
+
+.daily-day.lost {
+  border-color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.12);
+}
+
+.daily-day.today {
+  outline: 2px solid #1a73e8;
+  outline-offset: 2px;
+}
+
+/* === BANDEAU DU DÉFI DANS LES JEUX === */
+
+.daily-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  background-color: var(--card-bg);
+  border: 2px solid #4CAF50;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 12px;
+  max-width: 520px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.daily-banner a {
+  color: #1a73e8;
+  font-weight: bold;
+}
+
+html[data-theme="dark"] .daily-banner a {
+  color: #93c5fd;
+}
+
+.daily-banner .daily-banner-note {
+  width: 100%;
+  font-size: 13px;
+  font-weight: normal;
+  color: var(--muted);
+}

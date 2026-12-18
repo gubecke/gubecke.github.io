@@ -49,6 +49,67 @@ class Game {
         this.updateInterface();
         this.updateWins();
         this.setMessage('À toi de jouer : sélectionne un pion blanc.', 'neutral');
+        this.tryRestore();
+    }
+
+    clearSave() {
+        if (window.Site) window.Site.clearSave('checkers');
+    }
+
+    persistSave() {
+        if (!window.Site || this.state.gameOver) return;
+        window.Site.saveGame('checkers', {
+            difficulty: this.state.difficulty,
+            currentPlayer: this.state.currentPlayer,
+            grid: this.board.snapshot()
+        });
+    }
+
+    tryRestore() {
+        if (!window.Site) return;
+        const saved = window.Site.getSave('checkers');
+        if (!saved || typeof saved !== 'object') return;
+        if (!['easy', 'normal', 'hard'].includes(saved.difficulty)) return;
+        if (saved.currentPlayer !== this.PLAYERS.HUMAN && saved.currentPlayer !== this.PLAYERS.AI) return;
+        if (!Array.isArray(saved.grid) || saved.grid.length !== this.board.BOARD_SIZE) return;
+
+        // Si la sauvegarde est invalide, on revient au plateau de départ.
+        const defaultGrid = this.board.snapshot();
+        if (!this.board.restore(saved.grid)) {
+            this.board.restore(defaultGrid);
+            return;
+        }
+        const scores = this.board.calculateScores();
+        const hasMoves = this.board.getLegalTurnsForPlayer(saved.currentPlayer).length > 0;
+        if (scores[this.PLAYERS.HUMAN] === 0 || scores[this.PLAYERS.AI] === 0 || !hasMoves) {
+            this.board.restore(defaultGrid);
+            return;
+        }
+
+        this.state.difficulty = saved.difficulty;
+        if (this.dom.difficulty) this.dom.difficulty.value = saved.difficulty;
+        this.state.currentPlayer = saved.currentPlayer;
+        this.state.gameOver = false;
+        this.state.isAIPlaying = false;
+        this.shareText = '';
+        if (this.dom.shareButton) this.dom.shareButton.classList.add('hidden');
+        this.updateInterface();
+        window.Site.showToast('Partie précédente reprise.');
+        if (this.state.currentPlayer === this.PLAYERS.AI) {
+            this.setMessage("L'ordinateur réfléchit…", 'neutral');
+            this.scheduleAIMove();
+        } else {
+            this.setMessage('Partie précédente reprise : à toi de jouer.', 'neutral');
+        }
+    }
+
+    scheduleAIMove() {
+        const round = this.roundId;
+        setTimeout(() => {
+            if (round === this.roundId && !this.state.gameOver) {
+                this.ai.play();
+            }
+        }, 450);
     }
 
     initEvents() {
@@ -162,22 +223,20 @@ class Game {
             return;
         }
 
+        this.persistSave();
+
         if (this.state.currentPlayer === this.PLAYERS.HUMAN) {
             this.setMessage('À toi de jouer : sélectionne un pion blanc.', 'neutral');
         } else {
             this.setMessage("L'ordinateur réfléchit…", 'neutral');
-            const round = this.roundId;
-            setTimeout(() => {
-                if (round === this.roundId && !this.state.gameOver) {
-                    this.ai.play();
-                }
-            }, 450);
+            this.scheduleAIMove();
         }
     }
 
     endGame(winner) {
         this.state.gameOver = true;
         this.state.isAIPlaying = false;
+        this.clearSave();
         this.board.unselectPiece();
         this.dom.joueurActuel.textContent = 'Partie terminée';
 
@@ -224,6 +283,7 @@ class Game {
 
     newGame() {
         this.roundId += 1;
+        this.clearSave();
         this.state.gameOver = false;
         this.state.isAIPlaying = false;
         this.state.currentPlayer = this.PLAYERS.HUMAN;

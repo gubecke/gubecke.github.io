@@ -60,6 +60,10 @@
     pong: {
       description: "Renvoie la balle et bats l'ordinateur ou un ami au Pong.",
       preview: '<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#0f172a"/><line x1="80" y1="4" x2="80" y2="86" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/><rect x="10" y="28" width="6" height="28" rx="3" fill="#e2e8f0"/><rect x="144" y="42" width="6" height="28" rx="3" fill="#e2e8f0"/><circle cx="92" cy="36" r="5" fill="#f8fafc"/><text x="44" y="20" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">2</text><text x="116" y="20" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">3</text></svg>'
+    },
+    sudoku: {
+      description: 'Remplis la grille avec les chiffres de 1 à 9, avec 4 niveaux de difficulté.',
+      preview: '<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#eef2ff"/><g transform="translate(44 9)"><rect width="72" height="72" fill="#f8fafc" stroke="#334155" stroke-width="2"/><g stroke="#94a3b8" stroke-width="0.7"><line x1="8" y1="0" x2="8" y2="72"/><line x1="16" y1="0" x2="16" y2="72"/><line x1="32" y1="0" x2="32" y2="72"/><line x1="40" y1="0" x2="40" y2="72"/><line x1="56" y1="0" x2="56" y2="72"/><line x1="64" y1="0" x2="64" y2="72"/><line x1="0" y1="8" x2="72" y2="8"/><line x1="0" y1="16" x2="72" y2="16"/><line x1="0" y1="32" x2="72" y2="32"/><line x1="0" y1="40" x2="72" y2="40"/><line x1="0" y1="56" x2="72" y2="56"/><line x1="0" y1="64" x2="72" y2="64"/></g><g stroke="#334155" stroke-width="1.6"><line x1="24" y1="0" x2="24" y2="72"/><line x1="48" y1="0" x2="48" y2="72"/><line x1="0" y1="24" x2="72" y2="24"/><line x1="0" y1="48" x2="72" y2="48"/></g><rect x="25" y="25" width="22" height="22" fill="#fde68a"/><g font-family="Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#0f172a"><text x="12" y="14">5</text><text x="36" y="14">3</text><text x="60" y="14">7</text><text x="4" y="22">6</text><text x="20" y="46">8</text><text x="52" y="46">4</text><text x="4" y="54">3</text><text x="68" y="54">1</text><text x="36" y="70">6</text></g><text x="36" y="41" font-family="Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle" fill="#1d4ed8">9</text><g font-family="Arial, sans-serif" font-size="3" fill="#64748b"><text x="37" y="51">1 4</text><text x="37" y="56">7 9</text></g></g></svg>'
     }
   };
 
@@ -74,6 +78,7 @@
       if (game.id === 'snake') unit = record.best > 1 ? 'fruits' : 'fruit';
       else if (game.id === 'memory') unit = 'coups';
       else if (game.id === 'minesweeper') unit = 's';
+      else if (game.id === 'sudoku') unit = 's';
       else if (game.id === 'space-invaders') unit = 'éliminés';
       return '🏆 Record : ' + record.best + ' ' + unit;
     }

@@ -20,12 +20,16 @@ Il est en ligne ici : **https://gubecke.github.io/**
 | Connect-four | Aligne quatre jetons avant ton adversaire, seul ou à deux. |
 | Tic-Tac-Toe | Aligne trois symboles et gagne la partie, seul ou à deux. |
 | Rock-Paper-Scissors | Joue au pierre-feuille-ciseaux contre l'ordinateur. |
+| Sudoku | Remplis une grille de 9 × 9 avec les chiffres de 1 à 9, avec 4 niveaux de difficulté. |
 
 ## Fonctionnalités
 
+- **Défi du jour** : chaque jour, les mêmes parties de 2048, de Démineur et de Sudoku pour tout le monde, avec un seul essai par jeu et une série de jours réussis.
+- **Reprendre une partie** : la partie en cours est sauvegardée (2048, Démineur, Connect-four, Checkers, Sudoku) et reprise à la réouverture.
+- **Sudoku** : générateur de grilles à solution unique, 4 niveaux, notes au crayon, indices et annulation.
 - **Records** : meilleurs scores, victoires et parties jouées enregistrés dans le navigateur (page « Mes records » avec effacement).
-- **Succès** : 24 badges à débloquer (page « Succès »).
-- **Ordinateur** : modes solo avec plusieurs niveaux de difficulté (Checkers, Connect-four, Tic-Tac-Toe, Pong, 2048, Démineur).
+- **Succès** : 31 badges à débloquer (page « Succès »).
+- **Ordinateur** : modes solo avec plusieurs niveaux de difficulté (Checkers, Connect-four, Tic-Tac-Toe, Pong, Démineur).
 - **Sons** : petits sons courts, coupés par défaut, activables dans le menu.
 - **Mode sombre** : bouton dans le menu, choix mémorisé.
 - **Plein écran** : bouton dans le menu.
@@ -44,7 +48,9 @@ HTML, CSS et JavaScript uniquement (pas de serveur, pas de bibliothèque). Le se
 
 - `index.html`, `styles.css`, `app-home.js` : page d'accueil.
 - `index-<jeu>.html`, `app-<jeu>.js`, `style-<jeu>.css` : les jeux (Checkers utilise des modules dans `*-checkers.js`).
-- `site.js`, `site.css` : code et styles communs (menu, records, succès, sons, thème, plein écran, partage).
+- `site.js`, `site.css` : code et styles communs (menu, records, succès, défi du jour, sauvegardes, sons, thème, plein écran, partage).
+- `index-daily.html`, `app-daily.js`, `styles-daily.css` : page « Défi du jour ».
+- `index-sudoku.html`, `app-sudoku.js`, `style-sudoku.css` : jeu Sudoku.
 - `index-records.html`, `app-records.js` : page « Mes records ».
 - `index-achievements.html`, `app-achievements.js` : page « Succès ».
 - `manifest.webmanifest`, `sw.js`, `icon-*.png`, `apple-touch-icon.png` : application installable et hors ligne.

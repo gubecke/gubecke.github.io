@@ -312,10 +312,13 @@ html[data-theme="dark"] .stat strong {
 
 .game-message {
   min-height: 26px;
+  max-width: 100%;
   margin: 10px 0 0;
+  padding: 0 8px;
   font-size: 18px;
   font-weight: bold;
   text-align: center;
+  overflow-wrap: break-word;
   color: #2e7d32;
 }
 

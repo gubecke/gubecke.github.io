@@ -38,6 +38,32 @@ class Board {
         this.init();
     }
 
+    // Reconstruit le plateau depuis une grille légère (reprise de partie).
+    restore(snapshot) {
+        this.init();
+        if (!Array.isArray(snapshot) || snapshot.length !== this.BOARD_SIZE) return false;
+        for (let row = 0; row < this.BOARD_SIZE; row++) {
+            if (!Array.isArray(snapshot[row]) || snapshot[row].length !== this.BOARD_SIZE) return false;
+        }
+        for (let row = 0; row < this.BOARD_SIZE; row++) {
+            for (let col = 0; col < this.BOARD_SIZE; col++) {
+                const data = snapshot[row][col];
+                const cell = this.cells[row][col];
+                const oldPion = cell.querySelector('.pion');
+                if (oldPion) oldPion.remove();
+                this.grid[row][col] = null;
+                if (!data) continue;
+                if (data.player !== 1 && data.player !== 2) return false;
+                const piece = new Piece(row, col, data.player);
+                piece.isKing = !!data.isKing;
+                this.grid[row][col] = piece;
+                piece.render(cell);
+            }
+        }
+        this.updateAriaLabels();
+        return true;
+    }
+
     createCell(row, col) {
         const dark = (row + col) % 2 !== 0;
         const cell = document.createElement('button');

@@ -7,6 +7,7 @@
     '2048': { bestLabel: 'Meilleur score', unit: 'points' },
     memory: { bestLabel: 'Meilleur score', unit: 'coups' },
     minesweeper: { bestLabel: 'Meilleur temps', unit: 'secondes' },
+    sudoku: { bestLabel: 'Meilleur temps', unit: 'secondes' },
     'wack-a-mole': { bestLabel: 'Meilleur score', unit: 'points' },
     breakout: { bestLabel: 'Meilleur score', unit: 'points' },
     frogger: { hasWins: true },

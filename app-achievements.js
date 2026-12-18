@@ -12,7 +12,7 @@
     const count = Site.ACHIEVEMENTS.filter(achievement => unlocked.includes(achievement.id)).length;
 
     if (progress) {
-      progress.textContent = count + ' succès sur ' + total + ' débloqué' + (count > 1 ? 's' : '');
+      progress.textContent = 'Succès débloqués : ' + count + ' sur ' + total;
     }
 
     grid.innerHTML = '';

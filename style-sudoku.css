@@ -1,0 +1,252 @@
+/* === JEU SUDOKU === */
+
+.sudoku-board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  width: min(468px, 92vw);
+  aspect-ratio: 1;
+  background-color: #cbd5e1;
+  border: 3px solid #334155;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px var(--shadow);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.sudoku-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-right: 1px solid #94a3b8;
+  border-bottom: 1px solid #94a3b8;
+  border-radius: 0;
+  background-color: #f8fafc;
+  color: #1d4ed8;
+  font-family: inherit;
+  font-size: clamp(16px, 5vw, 26px);
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sudoku-cell:hover {
+  background-color: #e2e8f0;
+}
+
+.sudoku-cell:active {
+  transform: none;
+  background-color: #dbe4f0;
+}
+
+.sudoku-cell.box-right {
+  border-right: 3px solid #334155;
+}
+
+.sudoku-cell.box-bottom {
+  border-bottom: 3px solid #334155;
+}
+
+.sudoku-cell:nth-child(9n) {
+  border-right: none;
+}
+
+.sudoku-cell:nth-child(n + 73) {
+  border-bottom: none;
+}
+
+.sudoku-cell.given {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.sudoku-cell.given:hover {
+  background-color: #d6dfea;
+}
+
+.sudoku-cell.user {
+  color: #1d4ed8;
+}
+
+.sudoku-cell.wrong {
+  color: #dc2626;
+  background-color: #fee2e2;
+}
+
+.sudoku-cell.peer {
+  background-color: #e8f0fe;
+}
+
+.sudoku-cell.peer.given {
+  background-color: #d3e0f5;
+}
+
+.sudoku-cell.same-value {
+  background-color: #c7ddff;
+}
+
+.sudoku-cell.selected,
+.sudoku-cell.selected:hover {
+  background-color: #fde68a;
+  box-shadow: inset 0 0 0 3px #f59e0b;
+}
+
+.sudoku-cell:focus-visible {
+  outline: 3px solid #1a73e8;
+  outline-offset: -3px;
+  z-index: 2;
+}
+
+.sudoku-cell.wrong.selected {
+  background-color: #fecaca;
+  box-shadow: inset 0 0 0 3px #dc2626;
+}
+
+.sudoku-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  font-size: clamp(7px, 1.9vw, 10px);
+  font-weight: normal;
+  color: #64748b;
+  line-height: 1;
+}
+
+.sudoku-notes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sudoku-numpad {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  width: min(468px, 92vw);
+  margin-top: 12px;
+}
+
+.sudoku-numpad button {
+  margin: 0;
+  padding: 8px 0;
+  font-size: clamp(16px, 4.6vw, 22px);
+  font-weight: bold;
+  background-color: #2563eb;
+  color: #fff;
+  border-radius: 6px;
+}
+
+.sudoku-numpad button:hover {
+  background-color: #1d4ed8;
+}
+
+.sudoku-numpad button:active {
+  background-color: #1e40af;
+  transform: none;
+}
+
+.sudoku-tools {
+  margin-top: 10px;
+}
+
+.tool-button {
+  background-color: #607d8b;
+  font-size: 15px;
+  padding: 10px 14px;
+}
+
+.tool-button:hover {
+  background-color: #546e7a;
+}
+
+.tool-button:active {
+  background-color: #455a64;
+}
+
+.tool-button.active,
+.tool-button.active:hover {
+  background-color: #0284c7;
+}
+
+.tool-button.active:active {
+  background-color: #0369a1;
+}
+
+/* === MODE SOMBRE === */
+
+html[data-theme="dark"] .sudoku-board {
+  background-color: #475569;
+  border-color: #0f172a;
+}
+
+html[data-theme="dark"] .sudoku-cell {
+  background-color: #1e293b;
+  color: #93c5fd;
+  border-right-color: #475569;
+  border-bottom-color: #475569;
+}
+
+html[data-theme="dark"] .sudoku-cell:hover {
+  background-color: #334155;
+}
+
+html[data-theme="dark"] .sudoku-cell.box-right,
+html[data-theme="dark"] .sudoku-cell.box-bottom {
+  border-color: #94a3b8;
+}
+
+html[data-theme="dark"] .sudoku-cell.given {
+  background-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .sudoku-cell.given:hover {
+  background-color: #3e4c61;
+}
+
+html[data-theme="dark"] .sudoku-cell.peer {
+  background-color: #273449;
+}
+
+html[data-theme="dark"] .sudoku-cell.peer.given {
+  background-color: #3a475c;
+}
+
+html[data-theme="dark"] .sudoku-cell.same-value {
+  background-color: #1e3a5f;
+}
+
+html[data-theme="dark"] .sudoku-cell.selected,
+html[data-theme="dark"] .sudoku-cell.selected:hover {
+  background-color: #78500a;
+  box-shadow: inset 0 0 0 3px #fbbf24;
+}
+
+html[data-theme="dark"] .sudoku-cell.wrong {
+  color: #fca5a5;
+  background-color: #4c1d1d;
+}
+
+html[data-theme="dark"] .sudoku-cell.wrong.selected {
+  background-color: #7f1d1d;
+  box-shadow: inset 0 0 0 3px #f87171;
+}
+
+html[data-theme="dark"] .sudoku-notes {
+  color: #cbd5e1;
+}
