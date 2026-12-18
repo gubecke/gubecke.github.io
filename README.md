@@ -20,13 +20,13 @@ Il est en ligne ici : **https://gubecke.github.io/**
 | Connect-four | Aligne quatre jetons avant ton adversaire, seul ou à deux. |
 | Tic-Tac-Toe | Aligne trois symboles et gagne la partie, seul ou à deux. |
 | Rock-Paper-Scissors | Joue au pierre-feuille-ciseaux contre l'ordinateur. |
-| Sudoku | Remplis une grille de 9 × 9 avec les chiffres de 1 à 9, avec 4 niveaux de difficulté. |
+| Sudoku | Remplis une grille de 9 × 9 avec les chiffres de 1 à 9, avec 4 niveaux de difficulté et 3 indices par grille. |
 
 ## Fonctionnalités
 
 - **Défi du jour** : chaque jour, les mêmes parties de 2048, de Démineur et de Sudoku pour tout le monde, avec un seul essai par jeu et une série de jours réussis.
 - **Reprendre une partie** : la partie en cours est sauvegardée (2048, Démineur, Connect-four, Checkers, Sudoku) et reprise à la réouverture.
-- **Sudoku** : générateur de grilles à solution unique, 4 niveaux, notes au crayon, indices et annulation.
+- **Sudoku** : générateur de grilles à solution unique, 4 niveaux, notes au crayon, 3 indices par grille et annulation.
 - **Records** : meilleurs scores, victoires et parties jouées enregistrés dans le navigateur (page « Mes records » avec effacement).
 - **Succès** : 31 badges à débloquer (page « Succès »).
 - **Ordinateur** : modes solo avec plusieurs niveaux de difficulté (Checkers, Connect-four, Tic-Tac-Toe, Pong, Démineur).

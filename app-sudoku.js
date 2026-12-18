@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     expert: { label: 'Expert', clues: 25 }
   };
 
+  const MAX_HINTS = 3; // nombre d'indices par grille
   const ALL_DIGITS_MASK = 0x3FE; // bits 1 à 9
   const BOX_INDEX = [];
   for (let i = 0; i < 81; i++) {
@@ -45,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let shareText = '';
   let dailyMode = null;
   let dailyLocked = false;
+  let hintsLeft = MAX_HINTS;
 
   // === OUTILS DE GÉNÉRATION ===
 
@@ -261,6 +263,11 @@ document.addEventListener('DOMContentLoaded', () => {
     undoButton.disabled = history.length === 0;
   }
 
+  function updateHintButton() {
+    hintButton.textContent = '💡 Indice (' + hintsLeft + ')';
+    hintButton.disabled = hintsLeft <= 0 || gameOver || dailyLocked;
+  }
+
   function buildBoard() {
     boardElement.innerHTML = '';
     cells = [];
@@ -373,7 +380,8 @@ document.addEventListener('DOMContentLoaded', () => {
       solution: solution.slice(),
       values: values.slice(),
       notes: notes.slice(),
-      seconds: seconds
+      seconds: seconds,
+      hintsLeft: hintsLeft
     });
   }
 
@@ -405,6 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function winGame() {
     gameOver = true;
     stopTimer();
+    updateHintButton();
     const finalSeconds = seconds;
     if (window.Site) Site.clearSave('sudoku');
 
@@ -506,6 +515,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function giveHint() {
     if (gameOver || dailyLocked) return;
+    if (hintsLeft <= 0) {
+      updateHintButton();
+      setMessage('Tu as utilisé tous tes indices pour cette grille.', 'neutral');
+      return;
+    }
     let index = -1;
     if (selectedIndex !== null && !puzzle[selectedIndex] && values[selectedIndex] !== solution[selectedIndex]) {
       index = selectedIndex;
@@ -522,6 +536,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     pushHistory();
+    hintsLeft--;
+    updateHintButton();
     values[index] = solution[index];
     notes[index] = 0;
     clearPeerNotes(index, solution[index]);
@@ -530,7 +546,10 @@ document.addEventListener('DOMContentLoaded', () => {
     renderBoard();
     if (!checkWin()) {
       persistSave();
-      setMessage('Indice placé en ligne ' + (Math.floor(index / 9) + 1) + ', colonne ' + (index % 9 + 1) + '.', 'neutral');
+      const rest = hintsLeft > 0
+        ? ' Il te reste ' + hintsLeft + ' indice' + (hintsLeft > 1 ? 's' : '') + '.'
+        : ' Tu as utilisé tous tes indices.';
+      setMessage('Indice placé en ligne ' + (Math.floor(index / 9) + 1) + ', colonne ' + (index % 9 + 1) + '.' + rest, 'neutral');
     }
   }
 
@@ -570,8 +589,10 @@ document.addEventListener('DOMContentLoaded', () => {
     solution = saved.solution.slice();
     values = saved.values.slice();
     notes = saved.notes.slice();
+    hintsLeft = Number.isInteger(saved.hintsLeft) ? Math.min(MAX_HINTS, Math.max(0, saved.hintsLeft)) : MAX_HINTS;
     history = [];
     updateUndoButton();
+    updateHintButton();
     selectedIndex = null;
     notesMode = false;
     updateNotesToggle();
@@ -594,6 +615,7 @@ document.addEventListener('DOMContentLoaded', () => {
     stopTimer();
     gameOver = false;
     dailyLocked = false;
+    hintsLeft = MAX_HINTS;
     selectedIndex = null;
     notesMode = false;
     history = [];
@@ -601,6 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
     shareButton.classList.add('hidden');
     updateNotesToggle();
     updateUndoButton();
+    updateHintButton();
     if (difficultySelect) difficultySelect.disabled = false;
 
     if (dailyMode && window.Site) {
@@ -619,6 +642,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const existing = Site.getDailyResult(dailyMode, 'sudoku');
       if (existing) {
         dailyLocked = true;
+        updateHintButton();
         if (existing.won) {
           shareText = "J'ai réussi le défi du jour au Sudoku en " + Site.formatDuration(existing.score) + ' sur Guillaume Becker Games !';
           shareButton.classList.remove('hidden');
@@ -747,5 +771,6 @@ document.addEventListener('DOMContentLoaded', () => {
   updateBestDisplay();
   updateNotesToggle();
   updateUndoButton();
+  updateHintButton();
   newGame();
 });

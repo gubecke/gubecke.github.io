@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Sudoku</title>
-    <meta name="description" content="Joue au Sudoku gratuit : 4 niveaux de difficulté, notes au crayon, indices et grille du jour.">
+    <meta name="description" content="Joue au Sudoku gratuit : 4 niveaux de difficulté, notes au crayon, 3 indices par grille et grille du jour.">
     <meta name="theme-color" content="#4CAF50">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta property="og:title" content="Sudoku">
-    <meta property="og:description" content="Joue au Sudoku gratuit : 4 niveaux de difficulté, notes au crayon, indices et grille du jour.">
+    <meta property="og:description" content="Joue au Sudoku gratuit : 4 niveaux de difficulté, notes au crayon, 3 indices par grille et grille du jour.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://gubecke.github.io/index-sudoku.html">
     <meta property="og:image" content="https://gubecke.github.io/og-image.png">
@@ -92,7 +92,7 @@
             <button id="notes-toggle" type="button" class="tool-button" aria-pressed="false">✏️ Notes : coupées</button>
             <button id="erase-button" type="button" class="tool-button">🧽 Effacer</button>
             <button id="undo-button" type="button" class="tool-button" disabled>↩️ Annuler</button>
-            <button id="hint-button" type="button" class="tool-button">💡 Indice</button>
+            <button id="hint-button" type="button" class="tool-button">💡 Indice (3)</button>
         </div>
 
         <div class="controls">
@@ -100,7 +100,7 @@
             <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
         </div>
 
-        <p class="hint" id="sudoku-hint">Clique sur une case puis sur un chiffre, ou utilise le clavier : flèches pour te déplacer, 1 à 9 pour écrire, Retour arrière pour effacer, N pour les notes, Z (avec Ctrl) pour annuler. Les cases fixes sont gris foncé, les erreurs sont en rouge.</p>
+        <p class="hint" id="sudoku-hint">Clique sur une case puis sur un chiffre, ou utilise le clavier : flèches pour te déplacer, 1 à 9 pour écrire, Retour arrière pour effacer, N pour les notes, Z (avec Ctrl) pour annuler. Les cases fixes sont gris foncé, les erreurs sont en rouge. Tu disposes de 3 indices maximum par grille.</p>
     </main>
 
     <script src="site.js"></script>

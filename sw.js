@@ -1,5 +1,5 @@
 // === SERVICE WORKER : permet de jouer hors ligne ===
-const CACHE_NAME = 'gbg-cache-v5';
+const CACHE_NAME = 'gbg-cache-v6';
 
 const ASSETS = [
   'index.html',
