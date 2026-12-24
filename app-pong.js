@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const WIN_SCORE = 5;
   const PADDLE_W = 12;
   const PADDLE_H = 80;
+  const FOUR_GAP = 70; // espace entre les deux raquettes d'un même côté en mode 4 raquettes
   const PADDLE_SPEED = 420;
   const BASE_SPEED = 340;
   const MAX_SPEED = 600;
@@ -31,7 +32,33 @@ document.addEventListener('DOMContentLoaded', () => {
   const rightPaddle = { x: W - 18 - PADDLE_W, y: H / 2 - PADDLE_H / 2, w: PADDLE_W, h: PADDLE_H };
   const ball = { x: W / 2, y: H / 2, r: 8, vx: 0, vy: 0, speed: BASE_SPEED };
 
-  let mode = modeSelect.value === 'two' ? 'two' : 'solo';
+  function readMode() {
+    const value = modeSelect.value;
+    if (value === 'four' || value === 'four-two' || value === 'two') return value;
+    return 'solo';
+  }
+
+  function isFourMode() {
+    return mode === 'four' || mode === 'four-two';
+  }
+
+  function isAIMode() {
+    return mode === 'solo' || mode === 'four';
+  }
+
+  function paddleHeight() {
+    return isFourMode() ? PADDLE_H * 2 + FOUR_GAP : PADDLE_H;
+  }
+
+  function getPaddleRects(paddle) {
+    if (!isFourMode()) return [paddle];
+    return [
+      { x: paddle.x, y: paddle.y, w: paddle.w, h: PADDLE_H },
+      { x: paddle.x, y: paddle.y + PADDLE_H + FOUR_GAP, w: paddle.w, h: PADDLE_H }
+    ];
+  }
+
+  let mode = readMode();
   let aiSettings = AI_SETTINGS[difficultySelect.value] || AI_SETTINGS.normal;
   let scoreLeft = 0;
   let scoreRight = 0;
@@ -72,8 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateModeUI() {
-    rightLabel.textContent = mode === 'solo' ? 'Ordinateur' : 'Joueur 2';
-    difficultyField.classList.toggle('hidden', mode !== 'solo');
+    rightLabel.textContent = isAIMode() ? 'Ordinateur' : 'Joueur 2';
+    difficultyField.classList.toggle('hidden', !isAIMode());
   }
 
   // === PRÉPARATION DE LA PARTIE ===
@@ -93,9 +120,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function centerPaddles() {
-    leftPaddle.y = H / 2 - PADDLE_H / 2;
-    rightPaddle.y = H / 2 - PADDLE_H / 2;
-    aiTargetY = H / 2;
+    const offset = paddleHeight() / 2;
+    leftPaddle.y = H / 2 - offset;
+    rightPaddle.y = H / 2 - offset;
+    aiTargetY = H / 2 - offset;
     aiTimer = 0;
   }
 
@@ -157,21 +185,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const leftWon = scoreLeft > scoreRight;
 
-    if (mode === 'solo') {
+    if (isAIMode()) {
       if (leftWon) {
         Site.recordWin('pong');
         Site.unlockAchievement('pong-win');
+        if (mode === 'four') Site.unlockAchievement('pong-4');
         Site.sound.play('win');
         setShareVisible(true);
-        updateStatus("Bravo ! Tu as battu l'ordinateur " + scoreLeft + ' à ' + scoreRight + '.');
+        updateStatus("Bravo ! Tu as battu l'ordinateur " + scoreLeft + ' à ' + scoreRight + '.' + (mode === 'four' ? ' (4 raquettes)' : ''));
       } else {
         Site.recordPlay('pong');
         Site.sound.play('lose');
-        updateStatus("Game Over. L'ordinateur gagne " + scoreRight + ' à ' + scoreLeft + '.');
+        updateStatus("Game Over. L'ordinateur gagne " + scoreRight + ' à ' + scoreLeft + '.' + (mode === 'four' ? ' (4 raquettes)' : ''));
       }
     } else {
       Site.sound.play('win');
-      updateStatus('Le joueur ' + (leftWon ? 1 : 2) + ' gagne ' + Math.max(scoreLeft, scoreRight) + ' à ' + Math.min(scoreLeft, scoreRight) + '.');
+      updateStatus('Le joueur ' + (leftWon ? 1 : 2) + ' gagne ' + Math.max(scoreLeft, scoreRight) + ' à ' + Math.min(scoreLeft, scoreRight) + '.' + (mode === 'four-two' ? ' (4 raquettes)' : ''));
     }
 
     updateButton();
@@ -180,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // === PHYSIQUE ===
   function clampPaddle(paddle) {
-    paddle.y = Math.max(0, Math.min(H - paddle.h, paddle.y));
+    paddle.y = Math.max(0, Math.min(H - paddleHeight(), paddle.y));
   }
 
   function predictBallY(targetX) {
@@ -205,18 +234,25 @@ document.addEventListener('DOMContentLoaded', () => {
       aiTimer = aiSettings.reaction;
 
       if (ball.vx > 0 && ball.x < rightPaddle.x) {
-        const predicted = aiSettings.predict
+        const predicted = (aiSettings.predict
           ? predictBallY(rightPaddle.x - ball.r)
-          : ball.y;
-        aiTargetY = predicted + (Math.random() * 2 - 1) * aiSettings.error;
+          : ball.y) + (Math.random() * 2 - 1) * aiSettings.error;
+        if (mode === 'four') {
+          // Vise la raquette du haut ou du bas selon la hauteur de la balle.
+          aiTargetY = predicted <= H / 2
+            ? predicted - PADDLE_H / 2
+            : predicted - PADDLE_H - FOUR_GAP - PADDLE_H / 2;
+        } else {
+          aiTargetY = predicted - PADDLE_H / 2;
+        }
       } else {
-        aiTargetY = H / 2;
+        aiTargetY = H / 2 - paddleHeight() / 2;
       }
     }
 
-    const targetCenter = Math.max(rightPaddle.h / 2, Math.min(H - rightPaddle.h / 2, aiTargetY));
-    const desiredY = targetCenter - rightPaddle.h / 2;
-    const diff = desiredY - rightPaddle.y;
+    const maxY = H - paddleHeight();
+    const targetY = Math.max(0, Math.min(maxY, aiTargetY));
+    const diff = targetY - rightPaddle.y;
     const maxStep = aiSettings.speed * dt;
 
     if (Math.abs(diff) > 4) {
@@ -226,14 +262,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updatePaddles(dt) {
-    const leftUp = keys.has('w') || keys.has('z') || (mode === 'solo' && keys.has('arrowup'));
-    const leftDown = keys.has('s') || (mode === 'solo' && keys.has('arrowdown'));
+    const aiMode = isAIMode();
+    const leftUp = keys.has('w') || keys.has('z') || (aiMode && keys.has('arrowup'));
+    const leftDown = keys.has('s') || (aiMode && keys.has('arrowdown'));
 
     if (leftUp) leftPaddle.y -= PADDLE_SPEED * dt;
     if (leftDown) leftPaddle.y += PADDLE_SPEED * dt;
     clampPaddle(leftPaddle);
 
-    if (mode === 'two') {
+    if (!aiMode) {
       const rightUp = keys.has('arrowup');
       const rightDown = keys.has('arrowdown');
       if (rightUp) rightPaddle.y -= PADDLE_SPEED * dt;
@@ -297,28 +334,36 @@ document.addEventListener('DOMContentLoaded', () => {
       ball.vy = -Math.abs(ball.vy);
     }
 
-    // Raquette de gauche
-    if (
-      ball.vx < 0 &&
-      previousX - ball.r >= leftPaddle.x + leftPaddle.w &&
-      ball.x - ball.r <= leftPaddle.x + leftPaddle.w &&
-      ball.y + ball.r >= leftPaddle.y &&
-      ball.y - ball.r <= leftPaddle.y + leftPaddle.h
-    ) {
-      ball.x = leftPaddle.x + leftPaddle.w + ball.r;
-      bounceFromPaddle(leftPaddle, 1);
+    // Raquettes de gauche (une seule, ou deux en mode 4 raquettes)
+    if (ball.vx < 0) {
+      for (const rect of getPaddleRects(leftPaddle)) {
+        if (
+          previousX - ball.r >= rect.x + rect.w &&
+          ball.x - ball.r <= rect.x + rect.w &&
+          ball.y + ball.r >= rect.y &&
+          ball.y - ball.r <= rect.y + rect.h
+        ) {
+          ball.x = rect.x + rect.w + ball.r;
+          bounceFromPaddle(rect, 1);
+          break;
+        }
+      }
     }
 
-    // Raquette de droite
-    if (
-      ball.vx > 0 &&
-      previousX + ball.r <= rightPaddle.x &&
-      ball.x + ball.r >= rightPaddle.x &&
-      ball.y + ball.r >= rightPaddle.y &&
-      ball.y - ball.r <= rightPaddle.y + rightPaddle.h
-    ) {
-      ball.x = rightPaddle.x - ball.r;
-      bounceFromPaddle(rightPaddle, -1);
+    // Raquettes de droite
+    if (ball.vx > 0) {
+      for (const rect of getPaddleRects(rightPaddle)) {
+        if (
+          previousX + ball.r <= rect.x &&
+          ball.x + ball.r >= rect.x &&
+          ball.y + ball.r >= rect.y &&
+          ball.y - ball.r <= rect.y + rect.h
+        ) {
+          ball.x = rect.x - ball.r;
+          bounceFromPaddle(rect, -1);
+          break;
+        }
+      }
     }
 
     // Point marqué
@@ -382,14 +427,22 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Raquettes
-    ctx.fillStyle = '#4ade80';
-    drawRoundedRect(leftPaddle.x, leftPaddle.y, leftPaddle.w, leftPaddle.h, 6);
-    ctx.fill();
+    // Raquettes (deux par côté en mode 4 raquettes)
+    const leftRects = getPaddleRects(leftPaddle);
+    const rightRects = getPaddleRects(rightPaddle);
+    const leftColors = leftRects.length > 1 ? ['#4ade80', '#22c55e'] : ['#4ade80'];
+    const rightColors = rightRects.length > 1 ? ['#60a5fa', '#3b82f6'] : ['#60a5fa'];
 
-    ctx.fillStyle = '#60a5fa';
-    drawRoundedRect(rightPaddle.x, rightPaddle.y, rightPaddle.w, rightPaddle.h, 6);
-    ctx.fill();
+    leftRects.forEach((rect, index) => {
+      ctx.fillStyle = leftColors[index] || leftColors[0];
+      drawRoundedRect(rect.x, rect.y, rect.w, rect.h, 6);
+      ctx.fill();
+    });
+    rightRects.forEach((rect, index) => {
+      ctx.fillStyle = rightColors[index] || rightColors[0];
+      drawRoundedRect(rect.x, rect.y, rect.w, rect.h, 6);
+      ctx.fill();
+    });
 
     // Balle
     ctx.save();
@@ -417,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
       drawOverlay('Pause', 'Appuie sur Espace pour reprendre');
     } else if (state === 'gameover') {
       const leftWon = scoreLeft > scoreRight;
-      if (mode === 'solo') {
+      if (isAIMode()) {
         drawOverlay(
           leftWon ? 'Bravo !' : 'Game Over',
           'Score : ' + scoreLeft + ' - ' + scoreRight + ' · Appuie sur Rejouer'
@@ -484,7 +537,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // === TACTILE ET SOURIS (glisser sur le plateau) ===
   function pointerSide(event) {
-    if (mode === 'solo') return 'left';
+    if (isAIMode()) return 'left';
     const rect = canvas.getBoundingClientRect();
     return (event.clientX - rect.left) < rect.width / 2 ? 'left' : 'right';
   }
@@ -493,7 +546,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const rect = canvas.getBoundingClientRect();
     const y = (clientY - rect.top) * (H / rect.height);
     const paddle = side === 'left' ? leftPaddle : rightPaddle;
-    paddle.y = Math.max(0, Math.min(H - paddle.h, y - paddle.h / 2));
+    const height = paddleHeight();
+    paddle.y = Math.max(0, Math.min(H - height, y - height / 2));
     if (state !== 'running') draw();
   }
 
@@ -531,19 +585,20 @@ document.addEventListener('DOMContentLoaded', () => {
   shareButton.addEventListener('click', () => {
     Site.shareScore(
       'Pong',
-      "J'ai battu l'ordinateur au Pong " + scoreLeft + ' à ' + scoreRight + ' sur Guillaume Becker Games !'
+      "J'ai battu l'ordinateur au Pong " + scoreLeft + ' à ' + scoreRight +
+        (mode === 'four' ? ' en mode 4 raquettes' : '') + ' sur Guillaume Becker Games !'
     );
   });
 
   modeSelect.addEventListener('change', () => {
-    mode = modeSelect.value === 'two' ? 'two' : 'solo';
+    mode = readMode();
     updateModeUI();
     resetMatch();
   });
 
   difficultySelect.addEventListener('change', () => {
     aiSettings = AI_SETTINGS[difficultySelect.value] || AI_SETTINGS.normal;
-    if (mode === 'solo') {
+    if (isAIMode()) {
       resetMatch();
     }
   });

@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const result = document.getElementById('result');
   const turnInfo = document.getElementById('turn-info');
   const restartButton = document.getElementById('restart-button');
+  const undoButton = document.getElementById('undo-button');
+  const hintButton = document.getElementById('hint-button');
   const shareButton = document.getElementById('share-button');
   const modeSelect = document.getElementById('mode');
   const difficultySelect = document.getElementById('difficulty');
@@ -21,6 +23,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let aiThinking = false;
   let aiTimeout = null;
   let shareText = '';
+  let history = [];
+  let hintColumn = null;
+  const HISTORY_LIMIT = 20;
 
   // === GRILLE ET DOM ===
 
@@ -77,6 +82,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
     return grid;
+  }
+
+  function cloneGrid(grid) {
+    return grid.map(row => row.slice());
   }
 
   // === RÈGLES ===
@@ -331,6 +340,150 @@ document.addEventListener('DOMContentLoaded', () => {
     return chooseHardMove(grid);
   }
 
+  // === ANNULER, INDICE ET SAUVEGARDE ===
+
+  function clearHint() {
+    hintColumn = null;
+    squares.forEach(cell => cell.classList.remove('hint-column', 'hint-target'));
+  }
+
+  function applyHintClasses() {
+    if (hintColumn === null) return;
+    const targetRow = getDropRow(hintColumn);
+    for (let row = 0; row < ROWS; row++) {
+      const cell = cellAt(row, hintColumn);
+      cell.classList.add('hint-column');
+      if (row === targetRow) cell.classList.add('hint-target');
+    }
+  }
+
+  function canUseHint() {
+    if (gameOver || aiThinking) return false;
+    if (isSolo() && currentPlayer !== HUMAN) return false;
+    return validColumns(readGrid()).length > 0;
+  }
+
+  function updateButtons() {
+    if (undoButton) undoButton.disabled = history.length === 0 || gameOver;
+    if (hintButton) hintButton.disabled = !canUseHint();
+  }
+
+  function persistSave() {
+    if (!window.Site) return;
+    if (gameOver) {
+      Site.clearSave('connect-four');
+      return;
+    }
+    const cells = readGrid().flat();
+    if (cells.every(value => value === 0)) {
+      Site.clearSave('connect-four');
+      return;
+    }
+    Site.saveGame('connect-four', {
+      mode: modeSelect.value,
+      difficulty: difficultySelect.value,
+      cells: cells,
+      currentPlayer: currentPlayer
+    });
+  }
+
+  function wouldWin(grid, col, player) {
+    const row = nextOpenRow(grid, col);
+    if (row < 0) return false;
+    grid[row][col] = player;
+    const wins = checkWinnerOn(grid) === player;
+    grid[row][col] = 0;
+    return wins;
+  }
+
+  function chooseHintColumn() {
+    const grid = cloneGrid(readGrid());
+    const cols = validColumns(grid);
+    if (cols.length === 0) return null;
+    const player = currentPlayer;
+    const opponent = player === HUMAN ? COMPUTER : HUMAN;
+
+    // 1. Colonne gagnante immédiate.
+    for (const col of cols) {
+      if (wouldWin(grid, col, player)) return col;
+    }
+
+    // 2. Bloquer une victoire immédiate de l'adversaire.
+    for (const col of cols) {
+      if (wouldWin(grid, col, opponent)) return col;
+    }
+
+    // 3. Éviter les colonnes qui donnent une victoire immédiate à l'adversaire.
+    const safeCols = [];
+    for (const col of cols) {
+      const row = nextOpenRow(grid, col);
+      grid[row][col] = player;
+      let givesWin = false;
+      for (const other of validColumns(grid)) {
+        const otherRow = nextOpenRow(grid, other);
+        grid[otherRow][other] = opponent;
+        if (checkWinnerOn(grid) === opponent) givesWin = true;
+        grid[otherRow][other] = 0;
+        if (givesWin) break;
+      }
+      grid[row][col] = 0;
+      if (!givesWin) safeCols.push(col);
+    }
+
+    // 4. Colonne centrale, sinon la première colonne non pleine.
+    const pool = safeCols.length > 0 ? safeCols : cols;
+    if (pool.includes(3)) return 3;
+    return pool[0];
+  }
+
+  function showHint() {
+    if (!canUseHint()) return;
+    const col = chooseHintColumn();
+    if (col === null) return;
+    clearHint();
+    hintColumn = col;
+    applyHintClasses();
+    result.textContent = 'Indice : joue dans la colonne ' + (col + 1) + '.';
+    Site.sound.play('click');
+    updateButtons();
+  }
+
+  function undoMove() {
+    if (history.length === 0 || gameOver) return;
+    clearTimeout(aiTimeout);
+    aiThinking = false;
+    const previous = history.pop();
+
+    clearHint();
+    result.textContent = '';
+    turnInfo.classList.remove('hidden');
+    shareText = '';
+    shareButton.classList.add('hidden');
+    gameOver = false;
+
+    squares.forEach((cell, index) => {
+      const row = Math.floor(index / COLS);
+      const col = index % COLS;
+      const value = previous.cells[index];
+      cell.classList.remove('taken', 'player-one', 'player-two');
+      let label = 'vide';
+      if (value === HUMAN) {
+        cell.classList.add('taken', 'player-one');
+        label = 'jeton rouge';
+      } else if (value === COMPUTER) {
+        cell.classList.add('taken', 'player-two');
+        label = 'jeton jaune';
+      }
+      cell.setAttribute('aria-label', 'Colonne ' + (col + 1) + ', ligne ' + (row + 1) + ' : ' + label);
+    });
+
+    currentPlayer = previous.currentPlayer;
+    updateTurnDisplay();
+    persistSave();
+    updateButtons();
+    Site.sound.play('click');
+  }
+
   // === AFFICHAGE ===
 
   function setTurnInfo(html) {
@@ -358,6 +511,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function makeMove(col, player) {
     if (getDropRow(col) === -1) return;
 
+    clearHint();
+    if (result.textContent.indexOf('Indice :') === 0) result.textContent = '';
+    if (!isSolo() || player === HUMAN) {
+      history.push({ cells: readGrid().flat(), currentPlayer: currentPlayer });
+      if (history.length > HISTORY_LIMIT) history.shift();
+    }
+
     dropPiece(col, player);
     Site.sound.play('drop');
 
@@ -374,29 +534,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     currentPlayer = player === HUMAN ? COMPUTER : HUMAN;
     updateTurnDisplay();
-
-    if (window.Site) {
-      Site.saveGame('connect-four', {
-        mode: modeSelect.value,
-        difficulty: difficultySelect.value,
-        cells: readGrid().flat(),
-        currentPlayer: currentPlayer
-      });
-    }
+    persistSave();
 
     if (isSolo() && currentPlayer === COMPUTER) {
       scheduleComputerMove();
     }
+    updateButtons();
   }
 
   function scheduleComputerMove() {
     aiThinking = true;
     clearTimeout(aiTimeout);
+    updateButtons();
     aiTimeout = setTimeout(() => {
       aiThinking = false;
-      if (gameOver || !isSolo() || currentPlayer !== COMPUTER) return;
+      if (gameOver || !isSolo() || currentPlayer !== COMPUTER) {
+        updateButtons();
+        return;
+      }
       const col = chooseComputerColumn();
       if (col !== null && col !== undefined) makeMove(col, COMPUTER);
+      else updateButtons();
     }, AI_DELAY);
   }
 
@@ -404,6 +562,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gameOver = true;
     aiThinking = false;
     clearTimeout(aiTimeout);
+    clearHint();
     if (window.Site) Site.clearSave('connect-four');
     turnInfo.classList.add('hidden');
     shareText = '';
@@ -440,6 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
       result.textContent = 'Match nul !';
       Site.sound.play('draw');
     }
+    updateButtons();
   }
 
   function restoreGame(saved) {
@@ -483,11 +643,14 @@ document.addEventListener('DOMContentLoaded', () => {
     currentPlayer = saved.currentPlayer;
     gameOver = false;
     aiThinking = false;
+    history = [];
+    clearHint();
     shareText = '';
     shareButton.classList.add('hidden');
     result.textContent = '';
     turnInfo.classList.remove('hidden');
     updateTurnDisplay();
+    updateButtons();
     if (window.Site) Site.showToast('Partie précédente reprise.');
     if (solo && currentPlayer === COMPUTER) scheduleComputerMove();
     return true;
@@ -499,6 +662,8 @@ document.addEventListener('DOMContentLoaded', () => {
     gameOver = false;
     currentPlayer = HUMAN;
     shareText = '';
+    history = [];
+    clearHint();
     shareButton.classList.add('hidden');
     result.textContent = '';
 
@@ -520,6 +685,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (saved && restoreGame(saved)) return;
     }
     if (window.Site) Site.clearSave('connect-four');
+    updateButtons();
   }
 
   buildGrid();
@@ -527,6 +693,8 @@ document.addEventListener('DOMContentLoaded', () => {
   restartButton.addEventListener('click', () => resetGame(true));
   modeSelect.addEventListener('change', () => resetGame(true));
   difficultySelect.addEventListener('change', () => resetGame(true));
+  if (undoButton) undoButton.addEventListener('click', undoMove);
+  if (hintButton) hintButton.addEventListener('click', showHint);
   shareButton.addEventListener('click', () => {
     if (shareText) Site.shareScore('Connect-four', shareText);
   });

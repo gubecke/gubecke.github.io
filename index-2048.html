@@ -57,6 +57,16 @@
                 </div>
             </div>
 
+            <div class="game-options">
+                <label for="size-select">Grille
+                    <select id="size-select">
+                        <option value="4" selected>4 × 4</option>
+                        <option value="5">5 × 5</option>
+                        <option value="6">6 × 6</option>
+                    </select>
+                </label>
+            </div>
+
             <div class="board-2048-container">
                 <div id="board" class="board-2048" role="grid" aria-label="Plateau du jeu 2048" aria-describedby="hint-2048" tabindex="0"></div>
             </div>
@@ -75,7 +85,7 @@
                 <button class="dir-right no-bounce" type="button" data-dir="right" aria-label="Déplacer vers la droite">▶</button>
             </div>
 
-            <p class="hint" id="hint-2048">Flèches ou ZQSD / WASD, glisse ton doigt sur le plateau ou utilise les boutons. Fusionne deux tuiles identiques pour les additionner.</p>
+            <p class="hint" id="hint-2048">Flèches ou ZQSD / WASD, glisse ton doigt sur le plateau ou utilise les boutons. Fusionne deux tuiles identiques pour les additionner. Choisis la taille de la grille : 4 × 4, 5 × 5 ou 6 × 6.</p>
         </main>
 
         <script src="site.js"></script>

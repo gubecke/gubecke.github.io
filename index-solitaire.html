@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Solitaire</title>
+    <meta name="description" content="Joue au Solitaire (Klondike) gratuit : 1 ou 3 cartes, fondations, annulation, chronomètre et reprise de partie.">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:title" content="Solitaire">
+    <meta property="og:description" content="Joue au Solitaire (Klondike) gratuit : 1 ou 3 cartes, fondations, annulation, chronomètre et reprise de partie.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gubecke.github.io/index-solitaire.html">
+    <meta property="og:image" content="https://gubecke.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Guillaume Becker Games">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="style-solitaire.css">
+</head>
+<body>
+    <button id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false">☰ Menu</button>
+
+    <nav id="side-menu" class="side-menu" aria-label="Menu des jeux">
+        <ul>
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="index-daily.html">Défi du jour</a></li>
+            <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
+            <li><a href="index-memory.html">Memory</a></li>
+            <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
+            <li><a href="index-break-out.html">Break-out</a></li>
+            <li><a href="index-frogger.html">Frogger</a></li>
+            <li><a href="index-connect-four.html">Connect-four</a></li>
+            <li><a href="index-space-invaders.html">Space-Invaders</a></li>
+            <li><a href="index-checkers.html">Checkers</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-Tac-Toe</a></li>
+            <li><a href="index-snake.html">Snake</a></li>
+            <li><a href="index-2048.html">2048</a></li>
+            <li><a href="index-minesweeper.html">Démineur</a></li>
+            <li><a href="index-pong.html">Pong</a></li>
+            <li><a href="index-sudoku.html">Sudoku</a></li>
+            <li><a href="index-solitaire.html">Solitaire</a></li>
+        </ul>
+    </nav>
+
+    <main class="solitaire-page">
+        <h1>Solitaire</h1>
+
+        <div class="hud">
+            <div class="stat">
+                <span class="stat-label">Temps</span>
+                <strong id="timer" aria-live="off">0:00</strong>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Meilleur temps</span>
+                <strong id="best-time">–</strong>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Victoires</span>
+                <strong id="wins">0</strong>
+            </div>
+        </div>
+
+        <div class="game-options">
+            <label for="draw-mode">Difficulté :</label>
+            <select id="draw-mode">
+                <option value="1" selected>1 carte (facile)</option>
+                <option value="3">3 cartes (difficile)</option>
+            </select>
+        </div>
+
+        <p class="game-message neutral" id="game-message" role="status" aria-live="polite">Clique sur le talon pour piocher une carte.</p>
+
+        <div class="solitaire-board" id="solitaire-board" role="group" aria-label="Plateau du Solitaire" aria-describedby="solitaire-hint">
+            <div class="solitaire-top">
+                <div class="pile-wrap" id="stock-pile"></div>
+                <div class="pile-wrap" id="waste-pile"></div>
+                <div class="pile-gap" aria-hidden="true"></div>
+                <div class="pile-wrap foundation-wrap" data-foundation="0"></div>
+                <div class="pile-wrap foundation-wrap" data-foundation="1"></div>
+                <div class="pile-wrap foundation-wrap" data-foundation="2"></div>
+                <div class="pile-wrap foundation-wrap" data-foundation="3"></div>
+            </div>
+            <div class="solitaire-tableau" id="tableau"></div>
+        </div>
+
+        <div class="controls">
+            <button id="new-game-button" type="button">Nouvelle partie</button>
+            <button id="undo-button" type="button" disabled>↩️ Annuler</button>
+            <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
+        </div>
+
+        <p class="hint" id="solitaire-hint">Clique sur une carte puis sur sa destination. Double-clique une carte pour l'envoyer vers sa fondation. Colonnes : couleurs alternées et rangs décroissants ; roi seul sur une colonne vide ; fondations : As puis ordre croissant par couleur. Clique sur le talon pour piocher ; quand il est vide, clique pour retourner la défausse.</p>
+    </main>
+
+    <script src="site.js"></script>
+    <script src="app-solitaire.js"></script>
+</body>
+</html>

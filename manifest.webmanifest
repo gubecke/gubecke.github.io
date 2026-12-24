@@ -1,7 +1,7 @@
 {
   "name": "Guillaume Becker Games",
   "short_name": "Jeux Becker",
-  "description": "Jeux gratuits dans le navigateur : Snake, 2048, Démineur, Sudoku, Pong, Space-Invaders, Checkers, Frogger et plus, avec un défi du jour.",
+  "description": "Jeux gratuits dans le navigateur : Snake, 2048, Démineur, Sudoku, Solitaire, Mastermind, Pong, Space-Invaders, Checkers, Frogger et plus, avec un défi du jour.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

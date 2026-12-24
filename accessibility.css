@@ -1,0 +1,946 @@
+/* === ACCESSIBILITÉ : SYMBOLES, CONTRASTE ÉLEVÉ, GRANDE TAILLE DU TEXTE === */
+
+/* ------------------------------------------------------------------
+   1. FORMES ET SYMBOLES EN PLUS DE LA COULEUR (toujours actifs)
+   ------------------------------------------------------------------ */
+
+/* Connect-four : jeton rouge = ✕, jeton jaune = ○ */
+.connect-grid .connect-cell {
+  position: relative;
+}
+
+.connect-grid .connect-cell.player-one::after,
+.connect-grid .connect-cell.player-two::after {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: bold;
+  line-height: 1;
+  font-size: calc(var(--cell-size) * 0.56);
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.connect-grid .connect-cell.player-one::after {
+  content: "✕";
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.connect-grid .connect-cell.player-two::after {
+  content: "○";
+  color: #3b2500;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+/* Checkers : pion blanc = ★, pion noir = ☆, dame = ♛ */
+.pion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pion::after {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: bold;
+  line-height: 1;
+  font-size: clamp(13px, 3.6vw, 22px);
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pion-j1::after {
+  content: "★";
+  color: #111111;
+}
+
+.pion-j2::after {
+  content: "☆";
+  color: #ffffff;
+}
+
+.pion-j1.dame::after {
+  content: "♛";
+  color: #7a4a00;
+}
+
+.pion-j2.dame::after {
+  content: "♛";
+  color: #ffd54a;
+}
+
+/* Sudoku : case en erreur = hachures + soulignement ondulé en plus du rouge */
+.sudoku-cell.wrong {
+  background-image: repeating-linear-gradient(45deg, rgba(185, 28, 28, 0.22) 0, rgba(185, 28, 28, 0.22) 3px, transparent 3px, transparent 7px);
+  text-decoration: underline wavy #b91c1c;
+  text-underline-offset: 2px;
+}
+
+html[data-theme="dark"] .sudoku-cell.wrong {
+  background-image: repeating-linear-gradient(45deg, rgba(254, 202, 202, 0.28) 0, rgba(254, 202, 202, 0.28) 3px, transparent 3px, transparent 7px);
+  text-decoration-color: #fecaca;
+}
+
+/* Memory : coche visible sur les paires trouvées */
+.memory-grid .memory-card.matched {
+  position: relative;
+}
+
+.memory-grid .memory-card.matched::after {
+  content: "✓";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #14532d;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Démineur : case explosée = contour en pointillés en plus du rouge */
+.ms-cell.exploded {
+  outline: 2px dashed #ffffff;
+  outline-offset: -4px;
+}
+
+html[data-theme="dark"] .ms-cell.exploded {
+  outline-color: #111111;
+}
+
+/* ------------------------------------------------------------------
+   2. MODE CONTRASTE ÉLEVÉ : html[data-contrast="high"]
+   ------------------------------------------------------------------ */
+
+html[data-contrast="high"] {
+  --bg: #ffffff;
+  --text: #000000;
+  --card-bg: #ffffff;
+  --panel: #ffffff;
+  --muted: #1a1a1a;
+  --border: #000000;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --input-bg: #ffffff;
+}
+
+html[data-theme="dark"][data-contrast="high"] {
+  --bg: #000000;
+  --text: #ffffff;
+  --card-bg: #111111;
+  --panel: #111111;
+  --muted: #f0f0f0;
+  --border: #ffffff;
+  --shadow: rgba(255, 255, 255, 0.25);
+  --input-bg: #000000;
+}
+
+html[data-contrast="high"] body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Focus très marqué */
+html[data-contrast="high"] button:focus-visible,
+html[data-contrast="high"] a:focus-visible,
+html[data-contrast="high"] select:focus-visible,
+html[data-contrast="high"] input:focus-visible,
+html[data-contrast="high"] [tabindex]:focus-visible {
+  outline: 4px solid #ffbf00 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 2px #000000 !important;
+}
+
+/* Boutons et liens */
+html[data-contrast="high"] button {
+  background-color: #14532d;
+  color: #ffffff;
+  border: 2px solid #000000;
+  font-weight: bold;
+}
+
+html[data-contrast="high"] button:hover {
+  background-color: #0b3d1e;
+}
+
+html[data-contrast="high"] button:active {
+  background-color: #062713;
+}
+
+html[data-contrast="high"] button:disabled {
+  opacity: 1;
+  background-color: #3f3f3f;
+  color: #ffffff;
+  border-style: dashed;
+}
+
+html[data-contrast="high"] .button-link {
+  background-color: #14532d;
+  color: #ffffff;
+  border: 2px solid #000000;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+html[data-contrast="high"] .button-link:hover {
+  background-color: #0b3d1e;
+}
+
+html[data-contrast="high"] .button-link.secondary-link {
+  background-color: #1f2937;
+}
+
+html[data-contrast="high"] .share-button {
+  background-color: #1e3a8a;
+}
+
+html[data-contrast="high"] .share-button:hover {
+  background-color: #172c68;
+}
+
+html[data-contrast="high"] button.danger {
+  background-color: #7f1d1d;
+}
+
+html[data-theme="dark"][data-contrast="high"] button,
+html[data-theme="dark"][data-contrast="high"] .button-link {
+  border-color: #ffffff;
+}
+
+html[data-contrast="high"] a {
+  text-decoration: underline;
+}
+
+html[data-contrast="high"] .game-card {
+  border: 2px solid #000000;
+  text-decoration: none;
+}
+
+html[data-theme="dark"][data-contrast="high"] .game-card {
+  border-color: #ffffff;
+}
+
+html[data-contrast="high"] main a:not(.button-link):not(.game-card) {
+  color: #0b3d91;
+}
+
+html[data-theme="dark"][data-contrast="high"] main a:not(.button-link):not(.game-card) {
+  color: #ffff00;
+}
+
+html[data-contrast="high"] .game-card:hover .game-play,
+html[data-contrast="high"] .game-play {
+  background-color: #14532d;
+  color: #ffffff;
+}
+
+/* Champs de formulaire */
+html[data-contrast="high"] select,
+html[data-contrast="high"] input {
+  background-color: var(--input-bg);
+  color: var(--text);
+  border: 2px solid var(--border);
+}
+
+/* Cartes, panneaux, statistiques */
+html[data-contrast="high"] .stat,
+html[data-contrast="high"] .record-card,
+html[data-contrast="high"] .achievement-card,
+html[data-contrast="high"] .daily-card,
+html[data-contrast="high"] .daily-day,
+html[data-contrast="high"] .daily-banner,
+html[data-contrast="high"] .filters .filter-button {
+  border: 2px solid var(--border);
+}
+
+html[data-contrast="high"] .achievement-card.unlocked {
+  border-left: 6px solid #14532d;
+}
+
+html[data-theme="dark"][data-contrast="high"] .achievement-card.unlocked {
+  border-left-color: #4ade80;
+}
+
+html[data-contrast="high"] .achievement-card.locked {
+  opacity: 1;
+  border-left-style: dashed;
+}
+
+html[data-contrast="high"] .stat strong {
+  color: #14532d;
+}
+
+html[data-theme="dark"][data-contrast="high"] .stat strong {
+  color: #4ade80;
+}
+
+html[data-contrast="high"] .stat-label {
+  color: var(--text);
+  font-weight: bold;
+}
+
+/* Messages et résultats */
+html[data-contrast="high"] .game-message {
+  color: #14532d;
+  font-weight: bold;
+}
+
+html[data-theme="dark"][data-contrast="high"] .game-message {
+  color: #86efac;
+}
+
+html[data-contrast="high"] .game-message.neutral {
+  color: var(--text);
+}
+
+html[data-contrast="high"] .game-message.error,
+html[data-contrast="high"] #result {
+  color: #991b1b;
+}
+
+html[data-theme="dark"][data-contrast="high"] .game-message.error,
+html[data-theme="dark"][data-contrast="high"] #result {
+  color: #fecaca;
+}
+
+html[data-contrast="high"] .message,
+html[data-contrast="high"] .rps-result {
+  color: #14532d;
+}
+
+html[data-theme="dark"][data-contrast="high"] .rps-result {
+  color: #86efac;
+}
+
+html[data-contrast="high"] .daily-card.won .daily-status {
+  color: #14532d;
+}
+
+html[data-theme="dark"][data-contrast="high"] .daily-card.won .daily-status {
+  color: #86efac;
+}
+
+html[data-contrast="high"] .daily-card.lost .daily-status {
+  color: #991b1b;
+}
+
+html[data-theme="dark"][data-contrast="high"] .daily-card.lost .daily-status {
+  color: #fecaca;
+}
+
+html[data-contrast="high"] .daily-done {
+  background-color: #e5e5e5;
+  color: #000000;
+  border: 2px solid #000000;
+}
+
+html[data-theme="dark"][data-contrast="high"] .daily-done {
+  background-color: #333333;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+html[data-contrast="high"] .daily-day strong {
+  color: var(--text);
+}
+
+html[data-contrast="high"] .daily-day.won {
+  border-color: #14532d;
+  background-color: #e6f4ea;
+}
+
+html[data-contrast="high"] .daily-day.lost {
+  border-color: #991b1b;
+  background-color: #fde8e8;
+}
+
+html[data-theme="dark"][data-contrast="high"] .daily-day.won {
+  border-color: #86efac;
+  background-color: #052e16;
+}
+
+html[data-theme="dark"][data-contrast="high"] .daily-day.lost {
+  border-color: #fecaca;
+  background-color: #450a0a;
+}
+
+/* Étiquettes de catégories */
+html[data-contrast="high"] .game-tag {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #000000;
+}
+
+html[data-theme="dark"][data-contrast="high"] .game-tag {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+/* Menu */
+html[data-contrast="high"] #menu-toggle {
+  background-color: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+}
+
+html[data-contrast="high"] .side-menu {
+  background-color: #000000;
+  color: #ffffff;
+  border-right: 3px solid #ffbf00;
+}
+
+html[data-contrast="high"] .side-menu ul li a {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+html[data-contrast="high"] .side-menu ul li a:hover,
+html[data-contrast="high"] .side-menu ul li a.active {
+  background-color: #333333;
+  color: #ffff00;
+}
+
+html[data-contrast="high"] .side-menu .menu-actions {
+  border-top-color: #ffffff;
+}
+
+html[data-contrast="high"] .side-menu .menu-action {
+  background-color: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+}
+
+html[data-contrast="high"] .side-menu .menu-action:hover {
+  background-color: #333333;
+}
+
+html[data-contrast="high"] .menu-backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+html[data-contrast="high"] .side-menu .menu-games a {
+  background-color: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  text-decoration: underline;
+}
+
+html[data-contrast="high"] .side-menu .menu-games a:hover,
+html[data-contrast="high"] .side-menu .menu-games a.active {
+  background-color: #333333;
+  color: #ffff00;
+  border-color: #ffbf00;
+}
+
+html[data-contrast="high"] .side-menu .menu-link-button,
+html[data-contrast="high"] .side-menu .menu-contact,
+html[data-contrast="high"] .side-menu .menu-settings summary {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+html[data-contrast="high"] .side-menu .menu-title,
+html[data-contrast="high"] .side-menu .menu-profile label {
+  color: #ffbf00;
+}
+
+html[data-contrast="high"] .side-menu .menu-settings,
+html[data-contrast="high"] .side-menu .menu-profile {
+  border-top-color: #ffffff;
+}
+
+html[data-contrast="high"] .side-menu .menu-small-button {
+  background-color: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+}
+
+html[data-contrast="high"] .side-menu .menu-action-state {
+  background-color: #000000;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+}
+
+html[data-contrast="high"] .side-menu .menu-toggle-row[aria-pressed="true"] .menu-action-state {
+  background-color: #ffbf00;
+  color: #000000;
+}
+
+/* Message flottant */
+html[data-contrast="high"] .site-toast {
+  background-color: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-weight: bold;
+}
+
+/* Filtres de la page d'accueil */
+html[data-contrast="high"] .filter-button {
+  background-color: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+}
+
+html[data-contrast="high"] .filter-button.active,
+html[data-contrast="high"] .filter-button.active:hover {
+  background-color: #14532d;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+html[data-theme="dark"][data-contrast="high"] .filter-button {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+html[data-theme="dark"][data-contrast="high"] .filter-button.active {
+  background-color: #14532d;
+  border-color: #ffbf00;
+}
+
+/* Plateaux de jeux : bordures et repères renforcés */
+html[data-contrast="high"] .ms-cell,
+html[data-contrast="high"] .connect-grid .connect-cell,
+html[data-contrast="high"] .case {
+  border: 2px solid #000000;
+}
+
+html[data-contrast="high"] .sudoku-cell {
+  border-right-color: #1f2937;
+  border-bottom-color: #1f2937;
+}
+
+html[data-contrast="high"] .sudoku-cell.box-right,
+html[data-contrast="high"] .sudoku-cell.box-bottom {
+  border-color: #000000;
+}
+
+html[data-theme="dark"][data-contrast="high"] .ms-cell,
+html[data-theme="dark"][data-contrast="high"] .connect-grid .connect-cell,
+html[data-theme="dark"][data-contrast="high"] .case {
+  border-color: #ffffff;
+}
+
+html[data-theme="dark"][data-contrast="high"] .sudoku-cell.box-right,
+html[data-theme="dark"][data-contrast="high"] .sudoku-cell.box-bottom {
+  border-color: #ffffff;
+}
+
+html[data-contrast="high"] .connect-grid .connect-cell.player-one::after {
+  color: #ffffff;
+}
+
+html[data-contrast="high"] .connect-grid .connect-cell.player-two::after {
+  color: #000000;
+  text-shadow: none;
+}
+
+/* Textes colorés des jeux d'arcade */
+html[data-contrast="high"] #computer-choice {
+  color: #7f1d1d;
+}
+
+html[data-contrast="high"] #user-choice {
+  color: #0b3d91;
+}
+
+html[data-theme="dark"][data-contrast="high"] #computer-choice {
+  color: #fecaca;
+}
+
+html[data-theme="dark"][data-contrast="high"] #user-choice {
+  color: #93c5fd;
+}
+
+/* ------------------------------------------------------------------
+   3. GRANDE TAILLE DU TEXTE : html[data-textsize="large"]
+   ------------------------------------------------------------------ */
+
+html[data-textsize="large"] body {
+  font-size: 19px;
+  overflow-wrap: break-word;
+}
+
+html[data-textsize="large"] h1 {
+  font-size: 34px !important;
+  line-height: 1.2;
+}
+
+html[data-textsize="large"] h2 {
+  font-size: 25px !important;
+  line-height: 1.25;
+}
+
+html[data-textsize="large"] h3 {
+  font-size: 21px !important;
+  line-height: 1.3;
+}
+
+html[data-textsize="large"] p,
+html[data-textsize="large"] li {
+  font-size: 19px !important;
+  line-height: 1.5;
+}
+
+html[data-textsize="large"] button,
+html[data-textsize="large"] .button-link {
+  font-size: 19px !important;
+  line-height: 1.3;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html[data-textsize="large"] select,
+html[data-textsize="large"] input,
+html[data-textsize="large"] label {
+  font-size: 19px !important;
+  max-width: 100%;
+}
+
+html[data-textsize="large"] .hint {
+  font-size: 16px !important;
+  line-height: 1.5;
+  max-width: 100%;
+}
+
+html[data-textsize="large"] .game-message {
+  font-size: 21px !important;
+  line-height: 1.35;
+  max-width: 100%;
+}
+
+html[data-textsize="large"] .stat-label {
+  font-size: 14px !important;
+  letter-spacing: 0.3px;
+}
+
+html[data-textsize="large"] .stat strong {
+  font-size: 25px !important;
+}
+
+html[data-textsize="large"] .stat {
+  min-width: 108px;
+  padding: 8px 12px;
+}
+
+html[data-textsize="large"] .game-options {
+  gap: 10px;
+}
+
+html[data-textsize="large"] .game-options label {
+  font-size: 18px !important;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Accueil */
+html[data-textsize="large"] .hero p {
+  font-size: 21px !important;
+}
+
+html[data-textsize="large"] .hero .hero-links {
+  font-size: 19px !important;
+}
+
+html[data-textsize="large"] .section-title {
+  font-size: 25px !important;
+}
+
+html[data-textsize="large"] .games {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+html[data-textsize="large"] .hero-actions button,
+html[data-textsize="large"] .hero-actions .button-link {
+  font-size: 18px !important;
+  padding: 11px 16px;
+}
+
+html[data-textsize="large"] .filter-button {
+  font-size: 18px !important;
+  padding: 10px 18px;
+}
+
+html[data-textsize="large"] .game-card h2 {
+  font-size: 24px !important;
+}
+
+html[data-textsize="large"] .game-desc {
+  font-size: 18px !important;
+  line-height: 1.45;
+}
+
+html[data-textsize="large"] .game-record {
+  font-size: 17px !important;
+}
+
+html[data-textsize="large"] .game-tag {
+  font-size: 13px !important;
+}
+
+html[data-textsize="large"] .game-play {
+  font-size: 18px !important;
+  padding: 9px 18px;
+}
+
+/* Menu */
+html[data-textsize="large"] .side-menu {
+  width: 290px;
+  left: -310px;
+}
+
+html[data-textsize="large"] .side-menu.open {
+  left: 0;
+}
+
+html[data-textsize="large"] .side-menu ul li a {
+  font-size: 20px !important;
+  padding: 12px 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html[data-textsize="large"] .side-menu ul li a.active {
+  padding-left: 12px;
+}
+
+html[data-textsize="large"] .side-menu .menu-action {
+  font-size: 17px !important;
+  padding: 11px 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html[data-textsize="large"] .side-menu .menu-main li a,
+html[data-textsize="large"] .side-menu .menu-link-button {
+  font-size: 20px !important;
+}
+
+html[data-textsize="large"] .side-menu .menu-games a {
+  font-size: 16px !important;
+}
+
+html[data-textsize="large"] .side-menu .menu-title,
+html[data-textsize="large"] .side-menu .menu-profile label {
+  font-size: 14px !important;
+}
+
+html[data-textsize="large"] .side-menu .menu-settings summary {
+  font-size: 19px !important;
+}
+
+html[data-textsize="large"] .side-menu .menu-select {
+  font-size: 17px !important;
+}
+
+html[data-textsize="large"] .side-menu .menu-small-button {
+  font-size: 15px !important;
+}
+
+html[data-textsize="large"] .side-menu .menu-contact {
+  font-size: 15px !important;
+}
+
+/* Pages records et succès */
+html[data-textsize="large"] .page-intro,
+html[data-textsize="large"] .progress-line {
+  font-size: 19px !important;
+}
+
+html[data-textsize="large"] .record-card h2 {
+  font-size: 22px !important;
+}
+
+html[data-textsize="large"] .record-card p {
+  font-size: 17px !important;
+}
+
+html[data-textsize="large"] .achievement-card h2 {
+  font-size: 21px !important;
+}
+
+html[data-textsize="large"] .achievement-card p {
+  font-size: 17px !important;
+}
+
+html[data-textsize="large"] .achievement-icon {
+  font-size: 30px !important;
+}
+
+/* Défi du jour */
+html[data-textsize="large"] .daily-date {
+  font-size: 22px !important;
+}
+
+html[data-textsize="large"] .daily-card h2 {
+  font-size: 24px !important;
+}
+
+html[data-textsize="large"] .daily-card-desc,
+html[data-textsize="large"] .daily-status {
+  font-size: 18px !important;
+}
+
+html[data-textsize="large"] .daily-done {
+  font-size: 18px !important;
+}
+
+html[data-textsize="large"] .daily-day {
+  width: auto;
+  min-width: 46px;
+  height: auto;
+  min-height: 56px;
+  padding: 4px 5px;
+  font-size: 13px !important;
+}
+
+html[data-textsize="large"] .daily-day strong {
+  font-size: 18px !important;
+}
+
+html[data-textsize="large"] .daily-banner {
+  font-size: 18px !important;
+  max-width: 100%;
+}
+
+html[data-textsize="large"] .daily-banner .daily-banner-note {
+  font-size: 15px !important;
+}
+
+/* Jeux : textes spécifiques sans agrandir les plateaux */
+html[data-textsize="large"] .sudoku-cell {
+  font-size: clamp(17px, 5.2vw, 28px) !important;
+  line-height: 1;
+}
+
+html[data-textsize="large"] .sudoku-numpad button {
+  font-size: clamp(17px, 4.9vw, 24px) !important;
+  padding: 8px 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+html[data-textsize="large"] .sudoku-notes {
+  font-size: clamp(7px, 2vw, 11px) !important;
+}
+
+html[data-textsize="large"] .tool-button {
+  font-size: 17px !important;
+  padding: 10px 13px;
+}
+
+html[data-textsize="large"] .cell {
+  font-size: clamp(2.4rem, 13vw, 3.8rem) !important;
+}
+
+html[data-textsize="large"] .connect-info,
+html[data-textsize="large"] #tour {
+  font-size: 21px !important;
+}
+
+html[data-textsize="large"] #result {
+  font-size: 24px !important;
+  line-height: 1.3;
+}
+
+html[data-textsize="large"] .info-jeu p {
+  font-size: 18px !important;
+}
+
+html[data-textsize="large"] .rps-line {
+  font-size: 22px !important;
+}
+
+html[data-textsize="large"] .rps-result {
+  font-size: 25px !important;
+}
+
+html[data-textsize="large"] .rps-choices button {
+  font-size: 20px !important;
+  min-width: 140px;
+}
+
+html[data-textsize="large"] .dpad button,
+html[data-textsize="large"] .dpad-2048 button {
+  font-size: 24px !important;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+html[data-textsize="large"] .cell-2048.tile {
+  font-size: clamp(1.1rem, 5.6vw, 2rem) !important;
+}
+
+html[data-textsize="large"] .cell-2048.tile-128,
+html[data-textsize="large"] .cell-2048.tile-256,
+html[data-textsize="large"] .cell-2048.tile-512 {
+  font-size: clamp(0.95rem, 4.8vw, 1.7rem) !important;
+}
+
+html[data-textsize="large"] .cell-2048.tile-1024,
+html[data-textsize="large"] .cell-2048.tile-2048,
+html[data-textsize="large"] .cell-2048.tile-super {
+  font-size: clamp(0.8rem, 4.1vw, 1.4rem) !important;
+}
+
+html[data-textsize="large"] .cell-2048.tile-xsmall {
+  font-size: clamp(0.65rem, 3.4vw, 1.1rem) !important;
+}
+
+/* Évite les débordements horizontaux */
+html[data-textsize="large"] main,
+html[data-textsize="large"] .hero,
+html[data-textsize="large"] .game-card,
+html[data-textsize="large"] .record-card,
+html[data-textsize="large"] .achievement-card,
+html[data-textsize="large"] .daily-card,
+html[data-textsize="large"] .controls,
+html[data-textsize="large"] .hero-actions,
+html[data-textsize="large"] .filters,
+html[data-textsize="large"] .game-options {
+  max-width: 100%;
+}
+
+html[data-textsize="large"] .controls button,
+html[data-textsize="large"] .controls .button-link {
+  margin: 2px;
+}
+
+@media (max-width: 420px) {
+  html[data-textsize="large"] .hero-actions button,
+  html[data-textsize="large"] .hero-actions .button-link {
+    font-size: 17px !important;
+    padding: 10px 14px;
+  }
+
+  html[data-textsize="large"] .side-menu {
+    width: 270px;
+    left: -290px;
+  }
+
+  html[data-textsize="large"] .side-menu.open {
+    left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-contrast="high"] * {
+    transition-duration: 0.01ms !important;
+  }
+}

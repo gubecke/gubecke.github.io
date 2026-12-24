@@ -67,7 +67,21 @@
                 <option value="easy" selected>Facile (9 × 9, 10 mines)</option>
                 <option value="medium">Moyen (12 × 12, 22 mines)</option>
                 <option value="hard">Difficile (14 × 14, 34 mines)</option>
+                <option value="custom">Personnalisé</option>
             </select>
+        </div>
+
+        <div id="custom-options" class="game-options custom-options hidden" role="group" aria-label="Réglages du niveau personnalisé">
+            <label for="custom-cols">Largeur
+                <input id="custom-cols" type="number" min="5" max="20" value="10" inputmode="numeric" aria-label="Largeur de la grille, de 5 à 20">
+            </label>
+            <label for="custom-rows">Hauteur
+                <input id="custom-rows" type="number" min="5" max="20" value="10" inputmode="numeric" aria-label="Hauteur de la grille, de 5 à 20">
+            </label>
+            <label for="custom-mines">Mines
+                <input id="custom-mines" type="number" min="1" max="60" value="15" inputmode="numeric" aria-label="Nombre de mines">
+            </label>
+            <button id="custom-apply" type="button" class="no-bounce">Appliquer</button>
         </div>
 
         <p class="game-message neutral" id="game-message" role="status" aria-live="polite">Clique sur une case pour commencer.</p>
@@ -80,7 +94,7 @@
             <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
         </div>
 
-        <p class="hint" id="ms-hint">Clic gauche : découvrir une case · Clic droit (ou Mode drapeau sur téléphone) : poser un drapeau · Touche F : drapeau sur la case sélectionnée · La première case cliquée est toujours sûre.</p>
+        <p class="hint" id="ms-hint">Clic gauche : découvrir une case · Clic droit (ou Mode drapeau sur téléphone) : poser un drapeau · Touche F : drapeau sur la case sélectionnée · La première case cliquée est toujours sûre · Niveau personnalisé : de 5 à 20 de côté, de 1 à 60 mines.</p>
     </main>
 
     <script src="site.js"></script>

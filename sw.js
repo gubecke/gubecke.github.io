@@ -1,5 +1,5 @@
 // === SERVICE WORKER : permet de jouer hors ligne ===
-const CACHE_NAME = 'gbg-cache-v6';
+const CACHE_NAME = 'gbg-cache-v7';
 
 const ASSETS = [
   'index.html',
@@ -10,17 +10,21 @@ const ASSETS = [
   'index-connect-four.html',
   'index-daily.html',
   'index-frogger.html',
+  'index-mastermind.html',
   'index-memory.html',
   'index-minesweeper.html',
+  'offline.html',
   'index-pong.html',
   'index-records.html',
   'index-rock-paper-scissors.html',
   'index-snake.html',
+  'index-solitaire.html',
   'index-space-invaders.html',
   'index-sudoku.html',
   'index-tic-tac-toe.html',
   'index-wack-a-mole.html',
   'site.css',
+  'accessibility.css',
   'styles.css',
   'styles-daily.css',
   'style-2048.css',
@@ -28,11 +32,13 @@ const ASSETS = [
   'style-checkers.css',
   'style-connect-four.css',
   'style-frogger.css',
+  'style-mastermind.css',
   'style-memory.css',
   'style-minesweeper.css',
   'style-pong.css',
   'styles-rock-paper-scissors.css',
   'style-snake.css',
+  'style-solitaire.css',
   'style-space-invaders.css',
   'style-sudoku.css',
   'styles-tic-tac-toe.css',
@@ -50,12 +56,14 @@ const ASSETS = [
   'piece-checkers.js',
   'app-connect-four.js',
   'app-frogger.js',
+  'app-mastermind.js',
   'app-memory.js',
   'app-minesweeper.js',
   'app-pong.js',
   'app-records.js',
   'app-rock-paper-scissors.js',
   'app-snake.js',
+  'app-solitaire.js',
   'app-space-invaders.js',
   'app-sudoku.js',
   'app-tic-tac-toe.js',
@@ -83,10 +91,15 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
   );
+});
+
+// L'ancienne version attend qu'on clique sur « Recharger » dans la page.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -115,7 +128,7 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(() => caches.match(event.request, { ignoreSearch: true }).then(cached => {
         if (cached) return cached;
-        if (event.request.mode === 'navigate') return caches.match('index.html');
+        if (event.request.mode === 'navigate') return caches.match('offline.html');
         return undefined;
       }))
   );

@@ -69,6 +69,16 @@ html[data-theme="dark"] #result {
   cursor: default;
 }
 
+/* Indice : colonne suggérée et case d'arrivée. */
+.connect-grid .connect-cell.hint-column {
+  box-shadow: inset 0 0 0 3px #f59e0b;
+}
+
+.connect-grid .connect-cell.hint-target {
+  background-color: #fef3c7;
+  box-shadow: inset 0 0 0 5px #f59e0b;
+}
+
 .connect-grid .connect-cell.player-one {
   background: radial-gradient(circle at 30% 30%, #ff7b7b, #b53030);
   box-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.25);

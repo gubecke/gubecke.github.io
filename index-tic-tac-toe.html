@@ -64,11 +64,13 @@
         <div id="board" role="grid" aria-label="Grille de Tic-Tac-Toe"></div>
 
         <div class="controls">
+            <button id="undo-button" type="button">↩️ Annuler</button>
+            <button id="hint-button" type="button">💡 Indice</button>
             <button id="restart-button" type="button">Rejouer</button>
             <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
         </div>
 
-        <p class="hint" id="ttt-hint">Aligne trois symboles identiques pour gagner. En solo, tu joues X contre l'ordinateur (O).</p>
+        <p class="hint" id="ttt-hint">Aligne trois symboles identiques pour gagner. En solo, tu joues X contre l'ordinateur (O). « Annuler » retire ton dernier coup et « Indice » te suggère une case.</p>
     </main>
 
     <script src="site.js"></script>

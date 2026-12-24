@@ -23,6 +23,10 @@ class Game {
         };
 
         this.shareText = '';
+        this.history = [];
+        this.hintTurn = null;
+        this.aiTimer = null;
+        this.HISTORY_LIMIT = 20;
 
         this.dom = {
             plateau: document.getElementById('plateau'),
@@ -33,6 +37,8 @@ class Game {
             wins: document.getElementById('wins'),
             difficulty: document.getElementById('difficulty'),
             nouvellePartie: document.getElementById('nouvelle-partie'),
+            undoButton: document.getElementById('undo-button'),
+            hintButton: document.getElementById('hint-button'),
             shareButton: document.getElementById('share-button')
         };
 
@@ -92,6 +98,8 @@ class Game {
         this.state.gameOver = false;
         this.state.isAIPlaying = false;
         this.shareText = '';
+        this.history = [];
+        this.clearHint();
         if (this.dom.shareButton) this.dom.shareButton.classList.add('hidden');
         this.updateInterface();
         window.Site.showToast('Partie précédente reprise.');
@@ -101,11 +109,13 @@ class Game {
         } else {
             this.setMessage('Partie précédente reprise : à toi de jouer.', 'neutral');
         }
+        this.updateButtons();
     }
 
     scheduleAIMove() {
         const round = this.roundId;
-        setTimeout(() => {
+        clearTimeout(this.aiTimer);
+        this.aiTimer = setTimeout(() => {
             if (round === this.roundId && !this.state.gameOver) {
                 this.ai.play();
             }
@@ -115,6 +125,12 @@ class Game {
     initEvents() {
         this.dom.plateau.addEventListener('click', (event) => this.handleClick(event));
         this.dom.nouvellePartie.addEventListener('click', () => this.newGame());
+        if (this.dom.undoButton) {
+            this.dom.undoButton.addEventListener('click', () => this.undoMove());
+        }
+        if (this.dom.hintButton) {
+            this.dom.hintButton.addEventListener('click', () => this.showHint());
+        }
 
         if (this.dom.difficulty) {
             this.dom.difficulty.addEventListener('change', (event) => {
@@ -136,6 +152,83 @@ class Game {
         if (!this.dom.message) return;
         this.dom.message.textContent = text;
         this.dom.message.className = 'game-message' + (type ? ' ' + type : '');
+    }
+
+    clearHint() {
+        if (this.hintTurn && this.board && this.board.cells) {
+            this.board.cells.forEach(row => row.forEach(cell => {
+                if (cell) cell.classList.remove('case-hint-from', 'case-hint-to');
+            }));
+        }
+        this.hintTurn = null;
+    }
+
+    updateButtons() {
+        if (this.dom.undoButton) {
+            this.dom.undoButton.disabled = this.history.length === 0 || this.state.gameOver;
+        }
+        if (this.dom.hintButton) {
+            const canHint = !this.state.gameOver &&
+                this.state.currentPlayer === this.PLAYERS.HUMAN &&
+                !this.state.isAIPlaying &&
+                this.board.playedSteps.length === 0;
+            this.dom.hintButton.disabled = !canHint;
+        }
+    }
+
+    showHint() {
+        if (this.state.gameOver) return;
+        if (this.state.currentPlayer !== this.PLAYERS.HUMAN || this.state.isAIPlaying) return;
+        if (this.board.playedSteps.length > 0) return;
+
+        const snapshot = this.board.snapshot();
+        const turns = this.board.getLegalTurnsForPlayer(this.PLAYERS.HUMAN);
+        if (turns.length === 0) return;
+
+        let turn = null;
+        if (this.ai && typeof this.ai.chooseTurn === 'function') {
+            turn = this.ai.chooseTurn(snapshot, turns, 'normal');
+        }
+        if (!turn) turn = turns[0];
+
+        const first = turn[0];
+        const last = turn[turn.length - 1];
+        this.clearHint();
+        this.hintTurn = turn;
+
+        const fromCell = this.board.cells[first.fromRow] && this.board.cells[first.fromRow][first.fromCol];
+        const toCell = this.board.cells[last.toRow] && this.board.cells[last.toRow][last.toCol];
+        if (fromCell) fromCell.classList.add('case-hint-from');
+        if (toCell) toCell.classList.add('case-hint-to');
+
+        this.setMessage(
+            'Indice : déplace le pion de la ligne ' + (first.fromRow + 1) + ', colonne ' + (first.fromCol + 1) +
+            ' vers la ligne ' + (last.toRow + 1) + ', colonne ' + (last.toCol + 1) + '.',
+            'neutral'
+        );
+        if (window.Site) window.Site.sound.play('click');
+        this.updateButtons();
+    }
+
+    undoMove() {
+        if (this.state.gameOver || this.history.length === 0) return;
+        // Change le numéro de tour et annule le timer : le coup de l'IA en attente ou en cours est ignoré.
+        this.roundId += 1;
+        clearTimeout(this.aiTimer);
+        this.aiTimer = null;
+        this.state.isAIPlaying = false;
+        const previous = this.history.pop();
+        if (!this.board.restore(previous.grid)) return;
+        this.state.currentPlayer = this.PLAYERS.HUMAN;
+        this.state.gameOver = false;
+        this.shareText = '';
+        if (this.dom.shareButton) this.dom.shareButton.classList.add('hidden');
+        this.clearHint();
+        this.updateInterface();
+        this.persistSave();
+        this.updateButtons();
+        if (window.Site) window.Site.sound.play('click');
+        this.setMessage('Coup annulé. À toi de jouer : sélectionne un pion blanc.', 'neutral');
     }
 
     handleClick(event) {
@@ -174,6 +267,7 @@ class Game {
             return;
         }
 
+        this.clearHint();
         this.board.selectPiece(row, col);
 
         if (pieceTurns[0][0].capture) {
@@ -184,6 +278,8 @@ class Game {
     }
 
     handleSelectedPieceAction(row, col) {
+        const isFirstStep = this.board.playedSteps.length === 0;
+        const beforeGrid = isFirstStep ? this.board.snapshot() : null;
         const result = this.board.tryStep(row, col);
 
         if (!result) {
@@ -198,10 +294,17 @@ class Game {
             return;
         }
 
+        if (isFirstStep) {
+            this.history.push({ grid: beforeGrid });
+            if (this.history.length > this.HISTORY_LIMIT) this.history.shift();
+        }
+        this.clearHint();
+
         window.Site.sound.play(result.capture ? 'capture' : 'move');
 
         if (!result.finished) {
             this.setMessage('Prise multiple : continue avec le même pion !', 'neutral');
+            this.updateButtons();
             return;
         }
 
@@ -210,6 +313,7 @@ class Game {
 
     switchPlayer() {
         if (this.state.gameOver) return;
+        this.clearHint();
 
         this.state.currentPlayer = this.state.currentPlayer === this.PLAYERS.HUMAN
             ? this.PLAYERS.AI
@@ -236,7 +340,10 @@ class Game {
     endGame(winner) {
         this.state.gameOver = true;
         this.state.isAIPlaying = false;
+        clearTimeout(this.aiTimer);
+        this.aiTimer = null;
         this.clearSave();
+        this.clearHint();
         this.board.unselectPiece();
         this.dom.joueurActuel.textContent = 'Partie terminée';
 
@@ -274,6 +381,7 @@ class Game {
             this.dom.joueurActuel.textContent =
                 this.state.currentPlayer === this.PLAYERS.HUMAN ? '1 (Vous)' : '2 (IA)';
         }
+        this.updateButtons();
     }
 
     updateWins() {
@@ -283,7 +391,11 @@ class Game {
 
     newGame() {
         this.roundId += 1;
+        clearTimeout(this.aiTimer);
+        this.aiTimer = null;
         this.clearSave();
+        this.clearHint();
+        this.history = [];
         this.state.gameOver = false;
         this.state.isAIPlaying = false;
         this.state.currentPlayer = this.PLAYERS.HUMAN;

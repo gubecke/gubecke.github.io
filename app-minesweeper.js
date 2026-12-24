@@ -9,6 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const flagToggle = document.getElementById('flag-toggle');
   const restartButton = document.getElementById('restart-button');
   const shareButton = document.getElementById('share-button');
+  const customOptions = document.getElementById('custom-options');
+  const customColsInput = document.getElementById('custom-cols');
+  const customRowsInput = document.getElementById('custom-rows');
+  const customMinesInput = document.getElementById('custom-mines');
+  const customApplyButton = document.getElementById('custom-apply');
 
   const LEVELS = {
     easy: { rows: 9, cols: 9, mines: 10 },
@@ -30,6 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let dailyMode = null; // date du défi du jour, ou null
   let dailyLocked = false;
 
+  const CUSTOM_LIMITS = { minSide: 5, maxSide: 20, maxMines: 60 };
+
   function setMessage(text, type) {
     messageDisplay.textContent = text;
     messageDisplay.className = 'game-message' + (type ? ' ' + type : '');
@@ -45,6 +52,50 @@ document.addEventListener('DOMContentLoaded', () => {
     timerDisplay.textContent = String(seconds);
   }
 
+  function clampInt(value, min, max, fallback) {
+    const number = Math.floor(Number(value));
+    if (!Number.isFinite(number)) return fallback;
+    return Math.max(min, Math.min(max, number));
+  }
+
+  function updateCustomLimits() {
+    if (!customMinesInput) return;
+    const cols = clampInt(customColsInput ? customColsInput.value : 10, CUSTOM_LIMITS.minSide, CUSTOM_LIMITS.maxSide, 10);
+    const rows = clampInt(customRowsInput ? customRowsInput.value : 10, CUSTOM_LIMITS.minSide, CUSTOM_LIMITS.maxSide, 10);
+    customMinesInput.max = String(Math.max(1, Math.min(CUSTOM_LIMITS.maxMines, cols * rows - 9)));
+  }
+
+  function updateCustomVisibility() {
+    if (!customOptions) return;
+    customOptions.classList.toggle('hidden', !!dailyMode || difficultySelect.value !== 'custom');
+  }
+
+  function readCustomOptions() {
+    const cols = Number(customColsInput ? customColsInput.value : NaN);
+    const rows = Number(customRowsInput ? customRowsInput.value : NaN);
+    const mines = Number(customMinesInput ? customMinesInput.value : NaN);
+    if (!Number.isInteger(cols) || cols < CUSTOM_LIMITS.minSide || cols > CUSTOM_LIMITS.maxSide ||
+        !Number.isInteger(rows) || rows < CUSTOM_LIMITS.minSide || rows > CUSTOM_LIMITS.maxSide) {
+      return { ok: false, error: 'Largeur et hauteur : choisis un nombre entier entre 5 et 20.' };
+    }
+    const maxMines = Math.min(CUSTOM_LIMITS.maxMines, cols * rows - 9);
+    if (!Number.isInteger(mines) || mines < 1 || mines > maxMines) {
+      return { ok: false, error: 'Mines : choisis un nombre entier entre 1 et ' + maxMines + ' pour cette grille.' };
+    }
+    return { ok: true, cols: cols, rows: rows, mines: mines };
+  }
+
+  function updateBoardSize() {
+    if (!boardElement || !level) return;
+    const maxBoard = Math.min(460, window.innerWidth * 0.92);
+    const padding = 12; // 6 px de chaque côté
+    const gap = 2;
+    const available = maxBoard - padding - (level.cols - 1) * gap;
+    const cell = Math.max(20, Math.min(46, Math.floor(available / level.cols)));
+    boardElement.style.setProperty('--ms-cols', String(level.cols));
+    boardElement.style.setProperty('--ms-rows', String(level.rows));
+    boardElement.style.setProperty('--ms-cell', cell + 'px');
+  }
 
   function stopTimer() {
     if (timerId !== null) {
@@ -138,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
       [positions[i], positions[j]] = [positions[j], positions[i]];
     }
 
-    positions.slice(0, level.mines).forEach(position => {
+    positions.slice(0, Math.min(level.mines, positions.length)).forEach(position => {
       grid[position.row][position.col].mine = true;
     });
 
@@ -159,8 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function buildBoard() {
     boardElement.innerHTML = '';
-    boardElement.style.gridTemplateColumns = 'repeat(' + level.cols + ', 1fr)';
-    boardElement.style.gridTemplateRows = 'repeat(' + level.rows + ', 1fr)';
+    updateBoardSize();
     grid = [];
     cells = [];
 
@@ -197,7 +247,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (state === 'won' || state === 'lost' || state === 'done') return;
     if (!minesPlaced && flagsUsed === 0) return;
     Site.saveGame('minesweeper', {
-      level: difficultySelect.value,
+      level: level.custom ? 'custom' : difficultySelect.value,
+      custom: level.custom ? { rows: level.rows, cols: level.cols, mines: level.mines } : null,
       mines: grid.map(row => row.map(cell => (cell.mine ? 1 : 0))),
       revealed: grid.map(row => row.map(cell => (cell.revealed ? 1 : 0))),
       flagged: grid.map(row => row.map(cell => (cell.flagged ? 1 : 0))),
@@ -210,9 +261,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function restoreGame(saved) {
-    if (!saved || !saved.level || !LEVELS[saved.level]) return false;
+    if (!saved || typeof saved !== 'object' || !saved.level) return false;
     if (saved.state !== 'idle' && saved.state !== 'playing') return false;
-    const levelDef = LEVELS[saved.level];
+    let levelDef = null;
+    if (saved.level === 'custom') {
+      const custom = saved.custom;
+      if (!custom || typeof custom !== 'object') return false;
+      const rows = Number(custom.rows);
+      const cols = Number(custom.cols);
+      const mines = Number(custom.mines);
+      if (!Number.isInteger(rows) || rows < CUSTOM_LIMITS.minSide || rows > CUSTOM_LIMITS.maxSide ||
+          !Number.isInteger(cols) || cols < CUSTOM_LIMITS.minSide || cols > CUSTOM_LIMITS.maxSide) return false;
+      if (!Number.isInteger(mines) || mines < 1 || mines > Math.min(CUSTOM_LIMITS.maxMines, rows * cols - 9)) return false;
+      levelDef = { rows: rows, cols: cols, mines: mines, custom: true };
+    } else if (LEVELS[saved.level]) {
+      levelDef = LEVELS[saved.level];
+    } else {
+      return false;
+    }
     const isGrid = (value) => Array.isArray(value) && value.length === levelDef.rows &&
       value.every(row => Array.isArray(row) && row.length === levelDef.cols && row.every(n => n === 0 || n === 1));
     if (!isGrid(saved.mines) || !isGrid(saved.revealed) || !isGrid(saved.flagged)) return false;
@@ -220,7 +286,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     stopTimer();
     setFlagMode(false);
-    difficultySelect.value = saved.level;
+    difficultySelect.value = levelDef.custom ? 'custom' : saved.level;
+    if (levelDef.custom) {
+      if (customColsInput) customColsInput.value = String(levelDef.cols);
+      if (customRowsInput) customRowsInput.value = String(levelDef.rows);
+      if (customMinesInput) customMinesInput.value = String(levelDef.mines);
+      updateCustomLimits();
+    }
+    updateCustomVisibility();
     level = levelDef;
     buildBoard();
 
@@ -257,11 +330,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function newGame(options) {
     const fresh = !!(options && options.fresh);
+    let custom = null;
+    if (!dailyMode && difficultySelect.value === 'custom') {
+      custom = readCustomOptions();
+      if (!custom.ok) {
+        updateCustomVisibility();
+        setMessage(custom.error, 'error');
+        return;
+      }
+    }
     stopTimer();
     setFlagMode(false);
     dailyLocked = false;
     const levelKey = dailyMode ? 'medium' : (difficultySelect.value || 'easy');
-    level = LEVELS[levelKey] || LEVELS.easy;
+    if (custom) {
+      level = { rows: custom.rows, cols: custom.cols, mines: custom.mines, custom: true };
+    } else {
+      level = LEVELS[levelKey] || LEVELS.easy;
+    }
     grid = [];
     cells = [];
     minesPlaced = false;
@@ -279,6 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dailyMode && window.Site) {
       difficultySelect.value = 'medium';
       difficultySelect.disabled = true;
+      updateCustomVisibility();
       // Plateau identique pour tout le monde : mines placées avec la graine du jour.
       placeMines(5, 5);
       const existing = Site.getDailyResult(dailyMode, 'minesweeper');
@@ -402,9 +489,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
 
     updateCounters();
-    Site.saveScore('minesweeper', finalSeconds, true);
+    if (!level.custom) {
+      Site.saveScore('minesweeper', finalSeconds, true);
+    }
     Site.recordWin('minesweeper');
     Site.unlockAchievement('minesweeper-win');
+    if (level.custom) Site.unlockAchievement('minesweeper-custom');
     Site.sound.play('win');
     updateBestDisplay();
     if (dailyMode) {
@@ -412,6 +502,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const saved = Site.saveDailyResult(dailyMode, 'minesweeper', true, finalSeconds);
       const current = saved.streak ? saved.streak.current : 0;
       setMessage('Défi du jour réussi en ' + finalSeconds + ' secondes ! Série : ' + current + ' jour' + (current > 1 ? 's' : '') + '.', '');
+    } else if (level.custom) {
+      setMessage('Gagné en ' + finalSeconds + ' secondes ! Niveau personnalisé réussi.', '');
     } else {
       setMessage('Gagné en ' + finalSeconds + ' secondes !', '');
     }
@@ -433,7 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const explodedButton = getButton(explodedCell);
     if (explodedButton) explodedButton.classList.add('exploded');
 
-    Site.recordPlay('minesweeper');
+    Site.recordPlay('minesweeper', seconds, 'secondes');
     Site.sound.play('boom');
     if (dailyMode) {
       dailyLocked = true;
@@ -446,6 +538,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Garde le temps à jour si la page est quittée entre deux actions.
   window.addEventListener('pagehide', persistSave);
+  window.addEventListener('resize', () => {
+    if (grid.length) updateBoardSize();
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) persistSave();
   });
@@ -461,8 +556,36 @@ document.addEventListener('DOMContentLoaded', () => {
     newGame({ fresh: true });
   });
 
+  function applyCustomSettings() {
+    if (dailyMode) return;
+    const custom = readCustomOptions();
+    if (!custom.ok) {
+      setMessage(custom.error, 'error');
+      return;
+    }
+    newGame({ fresh: true });
+  }
+
+  if (customApplyButton) {
+    customApplyButton.addEventListener('click', applyCustomSettings);
+  }
+  [customColsInput, customRowsInput].forEach(input => {
+    if (!input) return;
+    input.addEventListener('input', updateCustomLimits);
+  });
+  [customColsInput, customRowsInput, customMinesInput].forEach(input => {
+    if (!input) return;
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        applyCustomSettings();
+      }
+    });
+  });
+
   difficultySelect.addEventListener('change', () => {
     if (dailyMode) return;
+    updateCustomVisibility();
     newGame({ fresh: true });
   });
 
@@ -475,5 +598,7 @@ document.addEventListener('DOMContentLoaded', () => {
     dailyMode = Site.setupDailyBanner('minesweeper');
     if (dailyMode) restartButton.textContent = 'Retour au défi du jour';
   }
+  updateCustomLimits();
+  updateCustomVisibility();
   newGame();
 });

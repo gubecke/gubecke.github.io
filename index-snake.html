@@ -59,6 +59,16 @@
                 </div>
             </div>
 
+            <div class="game-options">
+                <label for="speed-select">Vitesse
+                    <select id="speed-select">
+                        <option value="slow">Lent</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="fast">Rapide</option>
+                    </select>
+                </label>
+            </div>
+
             <div class="board-wrapper">
                 <canvas id="game" width="400" height="400" aria-label="Plateau du jeu Snake" aria-describedby="snake-hint">Ton navigateur ne supporte pas le canvas.</canvas>
             </div>
@@ -69,7 +79,7 @@
                 <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
             </div>
 
-            <p class="hint" id="snake-hint">Flèches ou ZQSD / WASD pour diriger · Espace pour mettre en pause · Glisse sur le plateau sur mobile</p>
+            <p class="hint" id="snake-hint">Flèches ou ZQSD / WASD pour diriger · Espace pour mettre en pause · Glisse sur le plateau sur mobile · Choisis ta vitesse avant de démarrer</p>
         </main>
 
         <script src="site.js"></script>

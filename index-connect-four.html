@@ -66,10 +66,12 @@
         <div class="connect-grid" id="connect-grid" role="grid" aria-label="Grille Connect-four"></div>
 
         <div class="controls">
+            <button id="undo-button" type="button">↩️ Annuler</button>
+            <button id="hint-button" type="button">💡 Indice</button>
             <button id="restart-button" type="button">Rejouer</button>
             <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
         </div>
-        <p class="hint" id="connect-hint">Clique sur une colonne pour poser un jeton. Aligne quatre jetons pour gagner. En solo, tu joues les jetons rouges contre l'ordinateur (jaunes).</p>
+        <p class="hint" id="connect-hint">Clique sur une colonne pour poser un jeton. Aligne quatre jetons pour gagner. En solo, tu joues les jetons rouges contre l'ordinateur (jaunes). « Annuler » retire ton dernier coup (et la réponse de l'ordinateur) et « Indice » te suggère une colonne.</p>
     </main>
 
     <script src="site.js"></script>

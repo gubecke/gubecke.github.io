@@ -8,12 +8,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const startPauseButton = document.getElementById('start-pause-button');
   const restartButton = document.getElementById('restart-button');
   const shareButton = document.getElementById('share-button');
+  const speedSelect = document.getElementById('speed-select');
 
   const gridSize = 20; // 20 x 20 cases
   const cellSize = canvas.width / gridSize;
-  const initialSpeed = 150; // millisecondes entre deux déplacements
-  const minSpeed = 70; // vitesse maximale
-  const speedStep = 8; // accélération à chaque fruit mangé
+  const SPEED_MODES = {
+    slow: { initial: 210, min: 110, step: 7 },
+    normal: { initial: 150, min: 70, step: 8 },
+    fast: { initial: 105, min: 55, step: 7 }
+  };
+  const SPEED_STORAGE_KEY = 'snake-speed';
+  let speedMode = 'normal';
+  let initialSpeed = SPEED_MODES.normal.initial; // millisecondes entre deux déplacements
+  let minSpeed = SPEED_MODES.normal.min; // vitesse maximale
+  let speedStep = SPEED_MODES.normal.step; // accélération à chaque fruit mangé
 
   let snake = [];
   let direction = { x: 1, y: 0 };
@@ -88,8 +96,44 @@ document.addEventListener('DOMContentLoaded', () => {
     food = freeCells[Math.floor(Math.random() * freeCells.length)];
   }
 
+  function readSpeedPreference() {
+    try {
+      const saved = localStorage.getItem(SPEED_STORAGE_KEY);
+      if (saved && SPEED_MODES[saved]) return saved;
+    } catch (error) {
+      // stockage local bloqué : vitesse normale par défaut
+    }
+    return 'normal';
+  }
+
+  function saveSpeedPreference() {
+    const chosen = speedSelect && SPEED_MODES[speedSelect.value] ? speedSelect.value : 'normal';
+    try {
+      localStorage.setItem(SPEED_STORAGE_KEY, chosen);
+    } catch (error) {
+      // stockage local bloqué : le choix reste actif pour la session
+    }
+  }
+
+  function applySpeedMode() {
+    const chosen = speedSelect && SPEED_MODES[speedSelect.value] ? speedSelect.value : speedMode;
+    speedMode = SPEED_MODES[chosen] ? chosen : 'normal';
+    const config = SPEED_MODES[speedMode];
+    initialSpeed = config.initial;
+    minSpeed = config.min;
+    speedStep = config.step;
+  }
+
+  function handleSpeedChange() {
+    if (!speedSelect) return;
+    saveSpeedPreference();
+    // En cours de partie, le nouveau réglage s'appliquera à la partie suivante.
+    if (state === 'idle') resetGame();
+  }
+
   function resetGame() {
     stopTimer();
+    applySpeedMode();
     snake = [
       { x: 8, y: 10 },
       { x: 7, y: 10 },
@@ -146,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function endGame(result) {
     stopTimer();
     state = result;
-    Site.recordPlay('snake');
+    Site.recordPlay('snake', score, 'fruits');
     Site.sound.play(result === 'win' ? 'win' : 'lose');
     if (shareButton) shareButton.classList.remove('hidden');
     updateStartPauseButton();
@@ -196,7 +240,10 @@ document.addEventListener('DOMContentLoaded', () => {
       bestScore = saved.best;
       Site.sound.play('eat');
       if (score === 1) Site.unlockAchievement('snake-first');
-      if (score === 10) Site.unlockAchievement('snake-10');
+      if (score === 10) {
+        Site.unlockAchievement('snake-10');
+        if (speedMode === 'fast') Site.unlockAchievement('snake-fast');
+      }
       if (score === 25) Site.unlockAchievement('snake-25');
 
       speed = Math.max(minSpeed, initialSpeed - score * speedStep);
@@ -408,5 +455,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // === INITIALISATION ===
+  if (speedSelect) {
+    speedSelect.value = readSpeedPreference();
+    if (!SPEED_MODES[speedSelect.value]) speedSelect.value = 'normal';
+    speedSelect.addEventListener('change', handleSpeedChange);
+  }
   resetGame();
 });

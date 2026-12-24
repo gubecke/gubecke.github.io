@@ -43,15 +43,21 @@
 
         <main class="home">
             <section class="hero">
-                <h1>Bienvenue sur mon site de jeux !</h1>
-                <p>Je suis un jeune programmeur et j'ai déjà créé plusieurs jeux. Choisis un jeu ci-dessous et amuse-toi bien !</p>
+                <h1>Guillaume Becker Games</h1>
+                <p class="hero-subtitle">Des jeux gratuits dans ton navigateur. Choisis un jeu et amuse-toi bien !</p>
                 <div class="hero-actions">
                     <a class="button-link daily-hero-link" href="index-daily.html">📅 Défi du jour</a>
-                    <button id="random-game-button" type="button">🎲 Jeu au hasard</button>
-                    <a class="button-link secondary-link" href="index-records.html">🏆 Mes records</a>
-                    <a class="button-link secondary-link" href="index-achievements.html">🏅 Succès</a>
+                    <button id="random-game-button" type="button" class="secondary-button no-bounce">🎲 Jeu au hasard</button>
+                    <button id="install-app-button" type="button" class="secondary-button no-bounce hidden">📲 Installer l'application</button>
                 </div>
+                <p class="hero-links">
+                    <a href="index-records.html">🏆 Mes records</a>
+                    <span class="hero-links-sep" aria-hidden="true">·</span>
+                    <a href="index-achievements.html">🏅 Succès</a>
+                </p>
             </section>
+
+            <h2 class="section-title">Choisis un jeu</h2>
 
             <div class="filters" role="group" aria-label="Filtrer les jeux par catégorie">
                 <button type="button" class="filter-button no-bounce active" data-filter="all" aria-pressed="true">Tous</button>

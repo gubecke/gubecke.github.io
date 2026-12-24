@@ -60,12 +60,14 @@
             <p>Vous (Blancs) : <strong id="score-j1">20</strong> pions · IA (Noirs) : <strong id="score-j2">20</strong> pions</p>
             <p class="wins-line">Victoires contre l'ordinateur : <strong id="wins">0</strong></p>
             <div class="controls">
+                <button id="undo-button" type="button">↩️ Annuler</button>
+                <button id="hint-button" type="button">💡 Indice</button>
                 <button id="nouvelle-partie" type="button">Nouvelle partie</button>
                 <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
             </div>
         </div>
 
-        <p class="hint" id="checkers-hint">Clique sur un de tes pions blancs, puis sur une case jaune pour le déplacer ou capturer. Prise obligatoire : si tu peux capturer, tu dois capturer. Enchaîne les prises tant que c'est possible. Les pions avancent vers le haut et deviennent des dames sur la dernière rangée ; les dames se déplacent et capturent dans les 4 directions.</p>
+        <p class="hint" id="checkers-hint">Clique sur un de tes pions blancs, puis sur une case jaune pour le déplacer ou capturer. Prise obligatoire : si tu peux capturer, tu dois capturer. Enchaîne les prises tant que c'est possible. Les pions avancent vers le haut et deviennent des dames sur la dernière rangée ; les dames se déplacent et capturent dans les 4 directions. « Annuler » revient avant ton dernier coup et « Indice » te suggère un coup.</p>
     </main>
 
     <script src="site.js"></script>

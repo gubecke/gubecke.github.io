@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Mastermind</title>
+    <meta name="description" content="Joue au Mastermind gratuit : trouve le code secret de 4 pions en 10 essais, avec 3 niveaux et un symbole pour chaque couleur.">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:title" content="Mastermind">
+    <meta property="og:description" content="Joue au Mastermind gratuit : trouve le code secret de 4 pions en 10 essais, avec 3 niveaux et un symbole pour chaque couleur.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gubecke.github.io/index-mastermind.html">
+    <meta property="og:image" content="https://gubecke.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Guillaume Becker Games">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="style-mastermind.css">
+</head>
+<body>
+    <button id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false">☰ Menu</button>
+
+    <nav id="side-menu" class="side-menu" aria-label="Menu des jeux">
+        <ul>
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="index-daily.html">Défi du jour</a></li>
+            <li><a href="index-rock-paper-scissors.html">Rock-Paper-Scissors</a></li>
+            <li><a href="index-memory.html">Memory</a></li>
+            <li><a href="index-wack-a-mole.html">Wack-A-Mole</a></li>
+            <li><a href="index-break-out.html">Break-out</a></li>
+            <li><a href="index-frogger.html">Frogger</a></li>
+            <li><a href="index-connect-four.html">Connect-four</a></li>
+            <li><a href="index-space-invaders.html">Space-Invaders</a></li>
+            <li><a href="index-checkers.html">Checkers</a></li>
+            <li><a href="index-tic-tac-toe.html">Tic-Tac-Toe</a></li>
+            <li><a href="index-snake.html">Snake</a></li>
+            <li><a href="index-2048.html">2048</a></li>
+            <li><a href="index-minesweeper.html">Démineur</a></li>
+            <li><a href="index-pong.html">Pong</a></li>
+            <li><a href="index-sudoku.html">Sudoku</a></li>
+        </ul>
+    </nav>
+
+    <main class="mastermind">
+        <h1>Mastermind</h1>
+
+        <div class="hud">
+            <div class="stat">
+                <span class="stat-label">Essais</span>
+                <strong id="attempts-display" aria-live="polite">0 / 10</strong>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Meilleur score</span>
+                <strong id="best-score">–</strong>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Victoires</span>
+                <strong id="wins-display">0</strong>
+            </div>
+        </div>
+
+        <div class="game-options">
+            <label for="difficulty">Niveau :</label>
+            <select id="difficulty">
+                <option value="easy" selected>Facile (4 couleurs, sans répétition)</option>
+                <option value="normal">Normal (6 couleurs, sans répétition)</option>
+                <option value="hard">Difficile (6 couleurs, répétitions)</option>
+            </select>
+        </div>
+
+        <p class="game-message neutral" id="game-message" role="status" aria-live="polite">Choisis 4 couleurs puis valide ta proposition.</p>
+
+        <div id="code-revealed" class="code-revealed hidden" role="status" aria-live="polite">
+            <span>Code secret :</span>
+            <div id="secret-pegs" class="secret-pegs"></div>
+        </div>
+
+        <section class="mm-panel" aria-label="Ta proposition">
+            <h2>Ta proposition</h2>
+            <div id="current-guess" class="current-guess" role="group" aria-label="Proposition en cours" aria-describedby="mastermind-hint"></div>
+
+            <div id="palette" class="palette" role="group" aria-label="Couleurs disponibles"></div>
+
+            <div class="controls">
+                <button id="erase-button" type="button" class="tool-button">⌫ Effacer</button>
+                <button id="guess-button" type="button" class="guess-button" disabled>Valider</button>
+            </div>
+        </section>
+
+        <section class="mm-panel" aria-label="Essais précédents">
+            <h2>Essais précédents</h2>
+            <ol id="history" class="history" aria-live="polite"></ol>
+        </section>
+
+        <div class="controls">
+            <button id="new-game-button" type="button">Nouvelle partie</button>
+            <button id="share-button" type="button" class="share-button hidden">Partager mon score</button>
+        </div>
+
+        <p class="hint" id="mastermind-hint">Clique sur une couleur pour l'ajouter (ou touches 1 à 6), Retour arrière pour effacer, Entrée pour valider. Chaque couleur a une forme : ● rouge, ▲ bleu, ■ vert, ★ jaune, ◆ orange, ✚ violet. Feedback : ● = bien placé, ○ = bonne couleur mal placée.</p>
+    </main>
+
+    <script src="site.js"></script>
+    <script src="app-mastermind.js"></script>
+</body>
+</html>

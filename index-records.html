@@ -42,15 +42,19 @@
 
     <main class="page-narrow">
         <h1>Mes records</h1>
-        <p class="page-intro">Tes meilleurs scores et tes victoires sont enregistrés sur cet appareil.</p>
+        <p class="page-intro">Tes meilleurs scores, tes victoires et ton temps de jeu sont enregistrés sur cet appareil, pour le joueur actif.</p>
         <p class="progress-line" id="records-summary" role="status" aria-live="polite"></p>
+        <div class="records-stats" id="records-stats"></div>
+        <section class="records-section" id="records-chart" aria-label="Temps de jeu des 7 derniers jours"></section>
+        <section class="records-section" id="records-history" aria-label="Historique des 20 dernières parties"></section>
+        <h2>Records par jeu</h2>
         <div class="records-grid" id="records-grid"></div>
         <div class="controls">
             <button id="reset-records" type="button">Effacer mes records</button>
             <a class="button-link secondary-link" href="index-achievements.html">Voir mes succès</a>
             <a class="button-link secondary-link" href="index.html">Retour aux jeux</a>
         </div>
-        <p class="hint">Les records restent dans ce navigateur. Ils ne sont pas envoyés sur Internet.</p>
+        <p class="hint">Les records restent dans ce navigateur. Ils ne sont pas envoyés sur Internet. Change de joueur dans le menu ☰ pour avoir des records séparés.</p>
     </main>
 
     <script src="site.js"></script>

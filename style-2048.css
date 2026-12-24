@@ -9,8 +9,8 @@
 
 .board-2048 {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(4, 1fr);
+  grid-template-columns: repeat(var(--size, 4), 1fr);
+  grid-template-rows: repeat(var(--size, 4), 1fr);
   gap: clamp(6px, 2vw, 10px);
   width: min(384px, 86vw);
   aspect-ratio: 1;
@@ -20,6 +20,16 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.board-2048[data-size="5"] {
+  gap: clamp(5px, 1.8vw, 9px);
+  padding: clamp(5px, 1.8vw, 9px);
+}
+
+.board-2048[data-size="6"] {
+  gap: clamp(4px, 1.5vw, 7px);
+  padding: clamp(5px, 1.6vw, 8px);
 }
 
 .board-2048:focus-visible {
@@ -68,6 +78,25 @@
 .cell-2048.tile-2048,
 .cell-2048.tile-super { font-size: clamp(0.8rem, 4.1vw, 1.4rem); }
 .cell-2048.tile-xsmall { font-size: clamp(0.65rem, 3.4vw, 1.1rem); }
+
+/* Tailles de police pour les grilles 5 × 5 et 6 × 6 */
+.board-2048[data-size="5"] .cell-2048.tile { font-size: clamp(0.95rem, 5vw, 1.65rem); }
+.board-2048[data-size="5"] .cell-2048.tile-128,
+.board-2048[data-size="5"] .cell-2048.tile-256,
+.board-2048[data-size="5"] .cell-2048.tile-512 { font-size: clamp(0.8rem, 4.2vw, 1.35rem); }
+.board-2048[data-size="5"] .cell-2048.tile-1024,
+.board-2048[data-size="5"] .cell-2048.tile-2048,
+.board-2048[data-size="5"] .cell-2048.tile-super { font-size: clamp(0.7rem, 3.6vw, 1.1rem); }
+.board-2048[data-size="5"] .cell-2048.tile-xsmall { font-size: clamp(0.6rem, 3vw, 0.9rem); }
+
+.board-2048[data-size="6"] .cell-2048.tile { font-size: clamp(0.8rem, 4.2vw, 1.3rem); }
+.board-2048[data-size="6"] .cell-2048.tile-128,
+.board-2048[data-size="6"] .cell-2048.tile-256,
+.board-2048[data-size="6"] .cell-2048.tile-512 { font-size: clamp(0.68rem, 3.5vw, 1.05rem); }
+.board-2048[data-size="6"] .cell-2048.tile-1024,
+.board-2048[data-size="6"] .cell-2048.tile-2048,
+.board-2048[data-size="6"] .cell-2048.tile-super { font-size: clamp(0.58rem, 3vw, 0.9rem); }
+.board-2048[data-size="6"] .cell-2048.tile-xsmall { font-size: clamp(0.5rem, 2.5vw, 0.75rem); }
 
 @keyframes tileAppear {
   0% { transform: scale(0.5); opacity: 0.5; }

@@ -1,0 +1,276 @@
+/* === JEU SOLITAIRE (KLONDIKE) === */
+
+.solitaire-page {
+  --s-gap: clamp(3px, 1.1vw, 8px);
+}
+
+.solitaire-board {
+  width: min(680px, 100%);
+  margin-top: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.solitaire-top,
+.solitaire-tableau {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s-gap);
+  width: 100%;
+}
+
+.solitaire-tableau {
+  margin-top: 14px;
+  align-items: start;
+}
+
+.pile-wrap,
+.solitaire-column {
+  position: relative;
+  min-width: 0;
+}
+
+.solitaire-column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* === CARTES === */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  background-color: #fdfdfd;
+  color: #111827;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(10px, 2.9vw, 17px);
+  font-weight: bold;
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 1px 3px var(--shadow);
+  transition: box-shadow 0.1s ease;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card:hover {
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px var(--shadow);
+}
+
+.card:active {
+  transform: none;
+  background-color: #f1f5f9;
+}
+
+.card:focus-visible {
+  outline: 3px solid #1a73e8;
+  outline-offset: -2px;
+  z-index: 4;
+}
+
+.card.red {
+  color: #c62828;
+}
+
+.card.black {
+  color: #111827;
+}
+
+.card.back {
+  padding: 0;
+  border-color: #1e3a8a;
+  background-color: #2563eb;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.22) 0 3px, transparent 3px 8px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.22) 0 3px, transparent 3px 8px);
+}
+
+.card.back:hover,
+.card.back:active {
+  background-color: #2563eb;
+}
+
+.card.selected {
+  outline: 3px solid #f59e0b;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 2px #f59e0b, 0 2px 8px var(--shadow);
+  z-index: 3;
+}
+
+.card-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 1px 1px 0;
+  letter-spacing: -0.5px;
+}
+
+.card-rank {
+  font-size: 1em;
+}
+
+.card-suit {
+  font-size: 0.92em;
+}
+
+.card-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(22px, 6.2vw, 38px);
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Dans les colonnes, seule la rangée du haut de chaque carte dépasse. */
+.solitaire-column .card {
+  flex: none;
+  padding: 3px;
+}
+
+.solitaire-column .card-center {
+  display: none;
+}
+
+.solitaire-column .card + .card {
+  margin-top: -72%;
+}
+
+.solitaire-column .card:first-child {
+  margin-top: 0;
+}
+
+/* === EMPLACEMENTS VIDES === */
+
+.card-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  margin: 0;
+  padding: 0;
+  border: 2px dashed #94a3b8;
+  border-radius: 6px;
+  background-color: rgba(148, 163, 184, 0.12);
+  color: var(--muted);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(16px, 4.6vw, 28px);
+  font-weight: bold;
+  line-height: 1;
+  cursor: default;
+}
+
+.card-empty:hover,
+.card-empty:active {
+  transform: none;
+  background-color: rgba(148, 163, 184, 0.12);
+  box-shadow: none;
+}
+
+.card-empty:focus-visible {
+  outline: 3px solid #1a73e8;
+  outline-offset: 2px;
+}
+
+.card-empty.stock-empty {
+  cursor: pointer;
+}
+
+.card-empty.waste-empty,
+.card-empty.column-empty {
+  border-style: dashed;
+}
+
+.pile-wrap .card-empty.foundation-empty {
+  cursor: pointer;
+}
+
+/* === DÉFAUSSE === */
+
+#waste-pile {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* === MODE SOMBRE === */
+
+html[data-theme="dark"] .card {
+  background-color: #e2e8f0;
+  border-color: #64748b;
+}
+
+html[data-theme="dark"] .card:hover {
+  background-color: #f1f5f9;
+}
+
+html[data-theme="dark"] .card:active {
+  background-color: #cbd5e1;
+}
+
+html[data-theme="dark"] .card.black {
+  color: #0f172a;
+}
+
+html[data-theme="dark"] .card.red {
+  color: #b91c1c;
+}
+
+html[data-theme="dark"] .card.back {
+  background-color: #1d4ed8;
+  border-color: #93c5fd;
+}
+
+html[data-theme="dark"] .card.back:hover,
+html[data-theme="dark"] .card.back:active {
+  background-color: #1d4ed8;
+}
+
+html[data-theme="dark"] .card-empty {
+  border-color: #64748b;
+  background-color: rgba(148, 163, 184, 0.08);
+}
+
+html[data-theme="dark"] .card-empty:hover,
+html[data-theme="dark"] .card-empty:active {
+  background-color: rgba(148, 163, 184, 0.08);
+}
+
+/* === ÉCRAN ÉTROIT === */
+
+@media (max-width: 420px) {
+  .solitaire-page {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .card {
+    border-radius: 4px;
+    padding: 2px;
+  }
+
+  .card-corner {
+    padding: 0;
+    gap: 0;
+  }
+
+  .solitaire-column .card + .card {
+    margin-top: -70%;
+  }
+}

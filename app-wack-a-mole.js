@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateButton();
 
     const saved = Site.saveScore('wack-a-mole', score);
-    Site.recordPlay('wack-a-mole');
+    Site.recordPlay('wack-a-mole', score, 'points');
     if (score >= 10) Site.unlockAchievement('mole-10');
     if (score >= 25) Site.unlockAchievement('mole-25');
     updateBestDisplay();

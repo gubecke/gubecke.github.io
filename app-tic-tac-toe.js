@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const boardContainer = document.getElementById('board');
   const statusDisplay = document.getElementById('status');
   const restartButton = document.getElementById('restart-button');
+  const undoButton = document.getElementById('undo-button');
+  const hintButton = document.getElementById('hint-button');
   const shareButton = document.getElementById('share-button');
   const modeSelect = document.getElementById('mode');
   const difficultySelect = document.getElementById('difficulty');
@@ -28,6 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let aiThinking = false;
   let aiTimeout = null;
   let shareText = '';
+  let history = [];
+  let hintCell = null;
+  const HISTORY_LIMIT = 20;
 
   function emptyBoard() {
     return [
@@ -35,6 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
       ['', '', ''],
       ['', '', '']
     ];
+  }
+
+  function cloneBoard(grid) {
+    return grid.map(row => row.slice());
   }
 
   function isSolo() {
@@ -173,14 +182,83 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // === ANNULER ET INDICE ===
+
+  function canUseHint() {
+    if (gameOver || aiThinking) return false;
+    if (isSolo() && currentPlayer !== HUMAN) return false;
+    return true;
+  }
+
+  function updateButtons() {
+    if (undoButton) undoButton.disabled = history.length === 0 || gameOver;
+    if (hintButton) hintButton.disabled = !canUseHint();
+  }
+
+  function chooseHintMove() {
+    const grid = cloneBoard(board);
+    const player = currentPlayer;
+    const opponent = player === HUMAN ? COMPUTER : HUMAN;
+
+    // 1. Gagner tout de suite.
+    const winMove = findWinningMove(grid, player);
+    if (winMove) return winMove;
+
+    // 2. Bloquer une victoire immédiate de l'adversaire.
+    const blockMove = findWinningMove(grid, opponent);
+    if (blockMove) return blockMove;
+
+    // 3. Centre, puis un coin, puis la première case libre.
+    if (grid[1][1] === '') return { row: 1, col: 1 };
+    const corners = [{ row: 0, col: 0 }, { row: 0, col: 2 }, { row: 2, col: 0 }, { row: 2, col: 2 }];
+    for (const corner of corners) {
+      if (grid[corner.row][corner.col] === '') return corner;
+    }
+    const moves = availableMoves(grid);
+    return moves.length > 0 ? moves[0] : null;
+  }
+
+  function showHint() {
+    if (!canUseHint()) return;
+    const move = chooseHintMove();
+    if (!move) return;
+    hintCell = move;
+    displayBoard();
+    setStatus('Indice : joue en ligne ' + (move.row + 1) + ', colonne ' + (move.col + 1) + '.', 'neutral');
+    Site.sound.play('click');
+    updateButtons();
+  }
+
+  function undoMove() {
+    if (history.length === 0 || gameOver) return;
+    clearTimeout(aiTimeout);
+    aiThinking = false;
+    const previous = history.pop();
+    board = cloneBoard(previous.board);
+    currentPlayer = previous.currentPlayer;
+    gameOver = false;
+    shareText = '';
+    shareButton.classList.add('hidden');
+    hintCell = null;
+    displayBoard();
+    updateTurnStatus();
+    Site.sound.play('click');
+    updateButtons();
+  }
+
   function scheduleComputerMove() {
     aiThinking = true;
     clearTimeout(aiTimeout);
+    updateButtons();
     aiTimeout = setTimeout(() => {
       aiThinking = false;
-      if (gameOver || !isSolo() || currentPlayer !== COMPUTER) return;
+      if (gameOver || !isSolo() || currentPlayer !== COMPUTER) {
+        updateButtons();
+        return;
+      }
       const move = chooseComputerMove();
       if (move) makeMove(move.row, move.col, COMPUTER);
+      else updateButtons();
     }, AI_DELAY);
   }
 
@@ -193,6 +271,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function makeMove(row, col, player) {
     if (gameOver || board[row][col] !== '') return;
+
+    hintCell = null;
+    if (!isSolo() || player === HUMAN) {
+      history.push({ board: cloneBoard(board), currentPlayer: currentPlayer });
+      if (history.length > HISTORY_LIMIT) history.shift();
+    }
 
     board[row][col] = player;
     Site.sound.play('move');
@@ -215,11 +299,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isSolo() && currentPlayer === COMPUTER) {
       scheduleComputerMove();
     }
+    updateButtons();
   }
 
   function finishGame(winner, winningCells = []) {
     gameOver = true;
     aiThinking = false;
+    hintCell = null;
     clearTimeout(aiTimeout);
 
     displayBoard(winningCells);
@@ -256,6 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setStatus('Match nul !', 'neutral');
       Site.sound.play('draw');
     }
+    updateButtons();
   }
 
   function displayBoard(winningCells = []) {
@@ -279,11 +366,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (value === 'X') cell.classList.add('x');
         if (value === 'O') cell.classList.add('o');
         if (isWinningCell(row, col)) cell.classList.add('win');
+        if (hintCell && hintCell.row === row && hintCell.col === col && value === '') {
+          cell.classList.add('hint-cell');
+        }
 
         cell.addEventListener('click', () => handleCellClick(row, col));
         boardContainer.appendChild(cell);
       }
     }
+    updateButtons();
   }
 
   function resetGame() {
@@ -293,6 +384,8 @@ document.addEventListener('DOMContentLoaded', () => {
     board = emptyBoard();
     currentPlayer = HUMAN;
     shareText = '';
+    history = [];
+    hintCell = null;
     shareButton.classList.add('hidden');
 
     const solo = isSolo();
@@ -301,11 +394,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     displayBoard();
     updateTurnStatus();
+    updateButtons();
   }
 
   restartButton.addEventListener('click', resetGame);
   modeSelect.addEventListener('change', resetGame);
   difficultySelect.addEventListener('change', resetGame);
+  if (undoButton) undoButton.addEventListener('click', undoMove);
+  if (hintButton) hintButton.addEventListener('click', showHint);
   shareButton.addEventListener('click', () => {
     if (shareText) Site.shareScore('Tic-Tac-Toe', shareText);
   });

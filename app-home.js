@@ -2,12 +2,6 @@
 (function () {
   'use strict';
 
-  const CATEGORY_LABELS = {
-    arcade: 'Arcade',
-    reflexion: 'Réflexion',
-    'deux-joueurs': 'À deux'
-  };
-
   const GAME_INFO = {
     'rock-paper-scissors': {
       description: "Défie l'ordinateur au pierre-feuille-ciseaux.",
@@ -64,6 +58,14 @@
     sudoku: {
       description: 'Remplis la grille avec les chiffres de 1 à 9, avec 4 niveaux de difficulté.',
       preview: '<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#eef2ff"/><g transform="translate(44 9)"><rect width="72" height="72" fill="#f8fafc" stroke="#334155" stroke-width="2"/><g stroke="#94a3b8" stroke-width="0.7"><line x1="8" y1="0" x2="8" y2="72"/><line x1="16" y1="0" x2="16" y2="72"/><line x1="32" y1="0" x2="32" y2="72"/><line x1="40" y1="0" x2="40" y2="72"/><line x1="56" y1="0" x2="56" y2="72"/><line x1="64" y1="0" x2="64" y2="72"/><line x1="0" y1="8" x2="72" y2="8"/><line x1="0" y1="16" x2="72" y2="16"/><line x1="0" y1="32" x2="72" y2="32"/><line x1="0" y1="40" x2="72" y2="40"/><line x1="0" y1="56" x2="72" y2="56"/><line x1="0" y1="64" x2="72" y2="64"/></g><g stroke="#334155" stroke-width="1.6"><line x1="24" y1="0" x2="24" y2="72"/><line x1="48" y1="0" x2="48" y2="72"/><line x1="0" y1="24" x2="72" y2="24"/><line x1="0" y1="48" x2="72" y2="48"/></g><rect x="25" y="25" width="22" height="22" fill="#fde68a"/><g font-family="Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#0f172a"><text x="12" y="14">5</text><text x="36" y="14">3</text><text x="60" y="14">7</text><text x="4" y="22">6</text><text x="20" y="46">8</text><text x="52" y="46">4</text><text x="4" y="54">3</text><text x="68" y="54">1</text><text x="36" y="70">6</text></g><text x="36" y="41" font-family="Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle" fill="#1d4ed8">9</text><g font-family="Arial, sans-serif" font-size="3" fill="#64748b"><text x="37" y="51">1 4</text><text x="37" y="56">7 9</text></g></g></svg>'
+    },
+    mastermind: {
+      description: 'Trouve le code secret de 4 pions de couleur en un minimum d’essais.',
+      preview: '<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f5f3ff"/><rect x="12" y="12" width="136" height="66" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/><g font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle" font-size="16"><circle cx="38" cy="34" r="11" fill="#dc2626"/><text x="38" y="39" fill="#ffffff">●</text><circle cx="68" cy="34" r="11" fill="#2563eb"/><text x="68" y="39" fill="#ffffff">▲</text><circle cx="98" cy="34" r="11" fill="#16a34a"/><text x="98" y="39" fill="#ffffff">■</text><circle cx="128" cy="34" r="11" fill="#facc15"/><text x="128" y="39" fill="#3f2a00">★</text></g><g font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle"><text x="38" y="65" fill="#111827">●</text><text x="54" y="65" fill="#111827">●</text><text x="78" y="65" fill="#6b7280">○</text><text x="94" y="65" fill="#6b7280">○</text><text x="124" y="65" fill="#4b5563" font-size="11">2 bien placés</text></g></svg>'
+    },
+    solitaire: {
+      description: 'Range les cartes par couleur, de l’As au Roi, dans les 4 fondations.',
+      preview: '<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#166534"/><rect x="18" y="14" width="34" height="48" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="25" y="31" font-size="11" font-weight="bold" fill="#dc2626" font-family="Arial, sans-serif">A♥</text><rect x="36" y="24" width="34" height="48" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="43" y="41" font-size="11" font-weight="bold" fill="#dc2626" font-family="Arial, sans-serif">7♦</text><rect x="104" y="14" width="34" height="48" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="111" y="31" font-size="11" font-weight="bold" fill="#111827" font-family="Arial, sans-serif">K♣</text><rect x="96" y="40" width="48" height="34" rx="6" fill="#facc15"/><text x="120" y="62" font-size="15" text-anchor="middle" font-weight="bold" fill="#3f2a00" font-family="Arial, sans-serif">A♠</text></svg>'
     }
   };
 
@@ -80,6 +82,8 @@
       else if (game.id === 'minesweeper') unit = 's';
       else if (game.id === 'sudoku') unit = 's';
       else if (game.id === 'space-invaders') unit = 'éliminés';
+      else if (game.id === 'mastermind') unit = 'essais';
+      else if (game.id === 'solitaire') unit = 's';
       return '🏆 Record : ' + record.best + ' ' + unit;
     }
 
@@ -117,15 +121,6 @@
       const body = document.createElement('div');
       body.className = 'game-body';
 
-      const tags = document.createElement('div');
-      tags.className = 'game-tags';
-      game.categories.forEach(category => {
-        const tag = document.createElement('span');
-        tag.className = 'game-tag tag-' + category;
-        tag.textContent = CATEGORY_LABELS[category] || category;
-        tags.appendChild(tag);
-      });
-
       const title = document.createElement('h2');
       title.textContent = game.title;
 
@@ -141,7 +136,6 @@
       play.className = 'game-play';
       play.textContent = 'Jouer';
 
-      body.appendChild(tags);
       body.appendChild(title);
       body.appendChild(desc);
       body.appendChild(recordLine);

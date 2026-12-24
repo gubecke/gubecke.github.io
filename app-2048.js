@@ -7,9 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const newGameButton = document.getElementById('new-game-button');
   const shareButton = document.getElementById('share-button');
   const directionButtons = document.querySelectorAll('.dpad-2048 button');
+  const sizeSelect = document.getElementById('size-select');
 
-  const size = 4;
+  const VALID_SIZES = [4, 5, 6];
   const cells = [];
+  let size = 4;
 
   let grid = [];
   let score = 0;
@@ -47,9 +49,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function setGridSize(value) {
+    size = value;
+    boardElement.dataset.size = String(size);
+    boardElement.style.setProperty('--size', String(size));
+    if (sizeSelect) sizeSelect.value = String(size);
+  }
+
   function buildBoard() {
     boardElement.innerHTML = '';
     cells.length = 0;
+    boardElement.dataset.size = String(size);
+    boardElement.style.setProperty('--size', String(size));
     for (let row = 0; row < size; row++) {
       for (let col = 0; col < size; col++) {
         const cell = document.createElement('div');
@@ -103,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Décale une ligne de 4 valeurs vers son début et fusionne les valeurs égales.
+  // Décale une ligne de size valeurs vers son début et fusionne les valeurs égales.
   function slideLine(values) {
     const numbers = values.filter(value => value !== 0);
     const result = [];
@@ -170,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gameOver = true;
     if (window.Site) Site.clearSave('2048');
     saveBestIfNeeded();
-    if (window.Site) Site.recordPlay('2048');
+    if (window.Site) Site.recordPlay('2048', score, 'points');
     updateScoreDisplay();
     if (dailyMode) {
       dailyLocked = true;
@@ -227,6 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let winText = 'Bravo ! Tu as atteint 2048 ! Continue pour battre ton score.';
       if (window.Site) {
         Site.unlockAchievement('2048-tile');
+        if (size === 6) Site.unlockAchievement('2048-6x6');
         Site.sound.play('win');
         Site.celebrate();
         if (dailyMode && !dailyWon) {
@@ -245,20 +257,89 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!canMove()) {
       endGame();
     } else if (!dailyMode && window.Site) {
-      Site.saveGame('2048', { grid: grid, score: score, winAnnounced: winAnnounced });
+      Site.saveGame('2048', { size: size, grid: grid, score: score, winAnnounced: winAnnounced });
     }
+  }
+
+  // === PARTAGE D'UNE GRILLE ===
+  function encodeBoardState() {
+    const data = { v: 1, size: size, grid: grid, score: score, won: winAnnounced };
+    return btoa(JSON.stringify(data)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeBoardState(text) {
+    if (typeof text !== 'string' || text.length === 0 || text.length > 2500) return null;
+    let parsed;
+    try {
+      let base64 = text.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4 !== 0) base64 += '=';
+      parsed = JSON.parse(atob(base64));
+    } catch (error) {
+      return null;
+    }
+    if (!parsed || typeof parsed !== 'object') return null;
+    const savedSize = Number(parsed.size);
+    if (!Number.isInteger(savedSize) || !VALID_SIZES.includes(savedSize)) return null;
+    if (!Array.isArray(parsed.grid) || parsed.grid.length !== savedSize) return null;
+    for (const row of parsed.grid) {
+      if (!Array.isArray(row) || row.length !== savedSize) return null;
+      for (const value of row) {
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 1073741824) return null;
+        if (value !== 0 && (value & (value - 1)) !== 0) return null; // puissance de 2
+      }
+    }
+    const savedScore = Number(parsed.score);
+    if (!Number.isInteger(savedScore) || savedScore < 0) return null;
+    return { size: savedSize, grid: parsed.grid.map(row => row.slice()), score: savedScore, won: !!parsed.won };
+  }
+
+  function getShareUrl() {
+    return window.location.origin + window.location.pathname + '?state=' + encodeBoardState();
+  }
+
+  function loadSharedState(text) {
+    const shared = decodeBoardState(text);
+    if (!shared || dailyMode) return false;
+    setGridSize(shared.size);
+    buildBoard();
+    grid = shared.grid;
+    score = shared.score;
+    newTile = null;
+    mergedTiles = [];
+    dailyLocked = false;
+    dailyWon = false;
+    random = Math.random;
+    winAnnounced = shared.won || hasTileAtLeast(2048);
+    loadBestScore();
+    updateScoreDisplay();
+    shareButton.classList.remove('hidden');
+    if (!canMove()) {
+      gameOver = true;
+      if (window.Site) Site.clearSave('2048');
+      setMessage('Partie partagée chargée : grille terminée, score ' + score + '.', 'neutral');
+    } else {
+      gameOver = false;
+      setMessage('Partie partagée chargée. Continue ou clique sur « Nouvelle partie ».', 'neutral');
+    }
+    render();
+    return true;
   }
 
   // Reprend la partie sauvegardée, si elle est valide.
   function restoreGame(saved) {
-    if (!saved || !Array.isArray(saved.grid) || saved.grid.length !== size) return false;
+    if (!saved || typeof saved !== 'object' || !Array.isArray(saved.grid)) return false;
+    const savedSize = saved.size === undefined ? 4 : Number(saved.size);
+    if (!Number.isInteger(savedSize) || !VALID_SIZES.includes(savedSize)) return false;
+    if (saved.grid.length !== savedSize) return false;
     for (const row of saved.grid) {
-      if (!Array.isArray(row) || row.length !== size) return false;
+      if (!Array.isArray(row) || row.length !== savedSize) return false;
       for (const value of row) {
-        if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) return false;
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 1073741824) return false;
         if (value !== 0 && (value & (value - 1)) !== 0) return false; // puissance de 2
       }
     }
+    setGridSize(savedSize);
+    buildBoard();
     grid = saved.grid.map(row => row.slice());
     if (!canMove()) return false;
 
@@ -281,6 +362,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function newGame(options) {
     const fresh = !!(options && options.fresh);
+    if (dailyMode) {
+      if (sizeSelect) sizeSelect.disabled = true;
+      if (size !== 4 || !sizeSelect || sizeSelect.value !== '4') {
+        setGridSize(4);
+        buildBoard();
+      }
+    } else if (sizeSelect && !sizeSelect.disabled) {
+      const chosen = Number(sizeSelect.value);
+      if (VALID_SIZES.includes(chosen) && chosen !== size) {
+        setGridSize(chosen);
+        buildBoard();
+      }
+    }
     if (!dailyMode && !fresh && window.Site) {
       const saved = Site.getSave('2048');
       if (saved && restoreGame(saved)) return;
@@ -389,14 +483,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
   shareButton.addEventListener('click', () => {
     if (!window.Site) return;
-    Site.shareScore('2048', "J'ai marqué " + score + ' points au 2048 sur Guillaume Becker Games !');
+    const text = "J'ai marqué " + score + ' points au 2048 sur Guillaume Becker Games !';
+    if (dailyMode) {
+      Site.shareScore('2048', text);
+    } else {
+      Site.shareScore('2048', text, { url: getShareUrl() });
+    }
   });
+
+  if (sizeSelect) {
+    sizeSelect.addEventListener('change', () => {
+      if (dailyMode) {
+        sizeSelect.value = String(size);
+        return;
+      }
+      const chosen = Number(sizeSelect.value);
+      if (!VALID_SIZES.includes(chosen)) {
+        sizeSelect.value = String(size);
+        return;
+      }
+      setGridSize(chosen);
+      buildBoard();
+      newGame({ fresh: true });
+    });
+  }
 
   // === INITIALISATION ===
   if (window.Site) {
     dailyMode = Site.setupDailyBanner('2048');
-    if (dailyMode) newGameButton.textContent = 'Retour au défi du jour';
+    if (dailyMode) {
+      newGameButton.textContent = 'Retour au défi du jour';
+      if (sizeSelect) {
+        sizeSelect.value = '4';
+        sizeSelect.disabled = true;
+      }
+      setGridSize(4);
+    }
   }
   buildBoard();
-  newGame();
+  if (dailyMode) {
+    newGame();
+  } else {
+    let sharedParam = null;
+    try {
+      sharedParam = new URLSearchParams(window.location.search).get('state');
+    } catch (error) {
+      sharedParam = null;
+    }
+    if (!(sharedParam && loadSharedState(sharedParam))) {
+      if (sharedParam && window.Site) Site.showToast('Lien de partie invalide.');
+      newGame();
+    }
+  }
 });

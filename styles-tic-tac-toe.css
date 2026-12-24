@@ -53,6 +53,12 @@
   background-color: #fef9c3;
 }
 
+.cell.hint-cell {
+  outline: 4px dashed #f59e0b;
+  outline-offset: -8px;
+  background-color: #fef3c7;
+}
+
 /* === MODE SOMBRE === */
 
 html[data-theme="dark"] .cell {
@@ -79,4 +85,8 @@ html[data-theme="dark"] .cell.o {
 
 html[data-theme="dark"] .cell.win {
   background-color: #4a4213;
+}
+
+html[data-theme="dark"] .cell.hint-cell {
+  background-color: #4a3a13;
 }
